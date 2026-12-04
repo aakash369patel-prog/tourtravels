@@ -1,0 +1,48 @@
+@extends('layouts.admin')
+
+@section('title', 'Site Settings')
+
+@section('content')
+    <h1>Site Settings</h1>
+    <form method="post" enctype="multipart/form-data" action="{{ route('admin.settings.update') }}" style="display:grid;gap:1rem;max-width:900px;">
+        @csrf
+        @method('PUT')
+
+        <div style="background:#fff;border:1px solid var(--border);padding:1rem;border-radius:0.75rem;display:grid;gap:0.75rem;">
+            <h2 style="margin:0;">Contact & Branding</h2>
+            @foreach ($settings as $key => $value)
+                <div>
+                    <label>{{ str_replace('_', ' ', ucfirst($key)) }}</label>
+                    <input class="form-control" style="width:100%;" name="settings[{{ $key }}]" value="{{ $value }}">
+                </div>
+            @endforeach
+        </div>
+
+        <div style="background:#fff;border:1px solid var(--border);padding:1rem;border-radius:0.75rem;">
+            <h2 style="margin:0 0 0.75rem;">Homepage Banners</h2>
+            @foreach ($banners as $banner)
+                <div style="border:1px solid var(--border);padding:0.75rem;border-radius:0.5rem;margin-bottom:0.75rem;">
+                    <input class="form-control" name="banners[{{ $banner->id }}][title]" value="{{ $banner->title }}" placeholder="Banner title">
+                    <div style="display:grid;gap:0.5rem;margin-top:0.5rem;">
+                        <input class="form-control" name="banners[{{ $banner->id }}][subtitle]" value="{{ $banner->subtitle }}" placeholder="Subtitle">
+                        <input class="form-control" name="banners[{{ $banner->id }}][badge_text]" value="{{ $banner->badge_text }}" placeholder="Badge">
+                        <input class="form-control" name="banners[{{ $banner->id }}][link_url]" value="{{ $banner->link_url }}" placeholder="Link URL">
+                        <input class="form-control" type="number" name="banners[{{ $banner->id }}][sort_order]" value="{{ $banner->sort_order }}">
+                        <label><input type="checkbox" name="banners[{{ $banner->id }}][is_active]" @checked($banner->is_active)> Active</label>
+                        <input type="file" name="banner_images[{{ $banner->id }}]" accept="image/*">
+                    </div>
+                </div>
+            @endforeach
+
+            <h3>Add Banner</h3>
+            <input class="form-control" name="new_banner_title" placeholder="Banner title">
+            <input class="form-control" name="new_banner_subtitle" placeholder="Subtitle">
+            <input class="form-control" name="new_banner_badge" placeholder="Badge text">
+            <input class="form-control" name="new_banner_link" placeholder="Link URL">
+            <input class="form-control" type="number" name="new_banner_sort" value="0">
+            <input type="file" name="new_banner_image" accept="image/*">
+        </div>
+
+        <button class="btn btn-primary" type="submit">Save Settings</button>
+    </form>
+@endsection

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 52" role="img" aria-label="JP Tours and Travels">
+  <defs>
+    <linearGradient id="jp-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b4f8a"/>
+      <stop offset="100%" stop-color="#083a66"/>
+    </linearGradient>
+    <linearGradient id="jp-sun" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+  </defs>
+  <!-- Mark -->
+  <rect x="1" y="4" width="44" height="44" rx="12" fill="url(#jp-bg)"/>
+  <path d="M8 36 Q23 28 38 36" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M14 32 L23 22 L30 28 L36 18" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>
+  <circle cx="34" cy="14" r="5" fill="url(#jp-sun)"/>
+  <text x="23" y="31" text-anchor="middle" font-family="'Plus Jakarta Sans',Segoe UI,sans-serif" font-size="15" font-weight="800" fill="#ffffff">JP</text>
+  <!-- Flight trail -->
+  <path d="M48 18 C58 14 68 20 78 16" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.7"/>
+  <path d="M76 15 L82 13 L79 18 Z" fill="#f59e0b"/>
+  <!-- Wordmark -->
+  <text x="58" y="24" font-family="'Plus Jakarta Sans',Segoe UI,sans-serif" font-size="20" font-weight="800" fill="#0b4f8a">JP Tours</text>
+  <text x="58" y="42" font-family="'Plus Jakarta Sans',Segoe UI,sans-serif" font-size="13" font-weight="600" fill="#f59e0b" letter-spacing="0.08em">AND TRAVELS</text>
+</svg>

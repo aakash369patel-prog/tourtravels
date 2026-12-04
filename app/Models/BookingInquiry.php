@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class BookingInquiry extends Model
+{
+    protected $fillable = [
+        'tour_package_id',
+        'inquiry_type',
+        'name',
+        'email',
+        'phone',
+        'travel_date',
+        'from_station',
+        'to_station',
+        'train_class',
+        'travelers_count',
+        'message',
+        'status',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'travel_date' => 'date',
+        ];
+    }
+
+    public function tourPackage(): BelongsTo
+    {
+        return $this->belongsTo(TourPackage::class);
+    }
+}

@@ -1,0 +1,117 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Category;
+use App\Models\TourPackage;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+
+class TourPackageController extends Controller
+{
+    public function index()
+    {
+        $packages = TourPackage::query()->with('category')->latest()->paginate(20);
+
+        return view('admin.packages.index', compact('packages'));
+    }
+
+    public function create()
+    {
+        return view('admin.packages.form', [
+            'package' => new TourPackage,
+            'categories' => Category::query()->orderBy('name')->get(),
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        TourPackage::query()->create($this->validated($request));
+
+        return redirect()->route('admin.packages.index')->with('success', 'Package created.');
+    }
+
+    public function edit(TourPackage $package)
+    {
+        return view('admin.packages.form', [
+            'package' => $package,
+            'categories' => Category::query()->orderBy('name')->get(),
+        ]);
+    }
+
+    public function update(Request $request, TourPackage $package)
+    {
+        $package->update($this->validated($request, $package));
+
+        return redirect()->route('admin.packages.index')->with('success', 'Package updated.');
+    }
+
+    public function destroy(TourPackage $package)
+    {
+        $package->delete();
+
+        return redirect()->route('admin.packages.index')->with('success', 'Package deleted.');
+    }
+
+    private function validated(Request $request, ?TourPackage $package = null): array
+    {
+        $data = $request->validate([
+            'category_id' => 'required|exists:categories,id',
+            'title' => 'required|string|max:200',
+            'slug' => 'nullable|string|max:200|unique:tour_packages,slug,'.($package?->id ?? 'NULL'),
+            'subtitle' => 'nullable|string|max:255',
+            'description' => 'nullable|string',
+            'itinerary' => 'nullable|string',
+            'inclusions' => 'nullable|string',
+            'duration_nights' => 'required|integer|min:0',
+            'duration_days' => 'required|integer|min:0',
+            'departure_city' => 'nullable|string|max:120',
+            'destinations_text' => 'nullable|string',
+            'price_original' => 'required|numeric|min:0',
+            'price_discounted' => 'required|numeric|min:0',
+            'discount_percent' => 'nullable|integer|min:0|max:100',
+            'price_unit' => 'required|string|max:50',
+            'book_advance_amount' => 'nullable|numeric|min:0',
+            'is_customizable' => 'nullable|boolean',
+            'is_featured' => 'nullable|boolean',
+            'is_active' => 'nullable|boolean',
+            'section_tag' => 'nullable|string|max:50',
+            'image' => 'nullable|image|max:4096',
+            'valid_till' => 'nullable|date',
+            'sort_order' => 'nullable|integer|min:0',
+        ]);
+
+        $data['slug'] = $data['slug'] ?: Str::slug($data['title']);
+        $data['is_customizable'] = $request->boolean('is_customizable');
+        $data['is_featured'] = $request->boolean('is_featured');
+        $data['is_active'] = $request->boolean('is_active', true);
+        $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
+        $data['discount_percent'] = (int) ($data['discount_percent'] ?? 0);
+
+        $data['destinations'] = collect(preg_split('/\r\n|\r|\n/', $data['destinations_text'] ?? ''))
+            ->map(fn ($line) => trim($line))
+            ->filter()
+            ->map(function ($line) {
+                if (str_contains($line, '|')) {
+                    [$name, $nights] = array_map('trim', explode('|', $line, 2));
+
+                    return ['name' => $name, 'nights' => (int) $nights];
+                }
+
+                return ['name' => $line, 'nights' => null];
+            })
+            ->values()
+            ->all();
+
+        unset($data['destinations_text']);
+
+        if ($request->hasFile('image')) {
+            $data['image'] = $request->file('image')->store('packages', 'public');
+        } elseif ($package) {
+            unset($data['image']);
+        }
+
+        return $data;
+    }
+}

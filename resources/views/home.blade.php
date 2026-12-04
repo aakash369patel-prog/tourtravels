@@ -1,0 +1,176 @@
+@extends('layouts.app')
+
+@section('title', config('app.name').' - Tour Packages')
+
+@section('content')
+    <section class="hero hero--animated">
+        <div class="hero-bg" aria-hidden="true"></div>
+        <div class="hero-shapes" aria-hidden="true">
+            <span class="shape shape-1"></span>
+            <span class="shape shape-2"></span>
+            <span class="shape shape-3"></span>
+        </div>
+        <div class="container hero-grid">
+            <div class="hero-copy reveal is-visible">
+                <p class="hero-eyebrow">
+                    <span class="pulse-dot"></span>
+                    {{ $settings['tagline'] }}
+                </p>
+                <h1>Discover India with <span class="text-gradient">handcrafted</span> tour journeys</h1>
+                <p class="hero-lead">Fully customized packages across Himachal, Rajasthan, Ladakh, Kashmir, Kerala and more — best rates, local expertise, and trips built around you.</p>
+                <div class="hero-actions">
+                    <a href="{{ route('packages.index') }}" class="btn btn-primary btn-glow">Explore Packages</a>
+                    <a href="#popular" class="btn btn-ghost">Popular Deals</a>
+                </div>
+                <dl class="hero-stats">
+                    <div>
+                        <dt><span data-count="1200" data-suffix="+">0</span></dt>
+                        <dd>Happy travelers</dd>
+                    </div>
+                    <div>
+                        <dt><span data-count="85" data-suffix="+">0</span></dt>
+                        <dd>Curated packages</dd>
+                    </div>
+                    <div>
+                        <dt>24/7</dt>
+                        <dd>Travel support</dd>
+                    </div>
+                </dl>
+            </div>
+            <div class="hero-card reveal is-visible" style="--reveal-delay: 0.15s">
+                <div class="hero-card-badge">Limited time</div>
+                <strong>Offers to inspire you</strong>
+                <p>Up to <em>40% OFF</em> on selected packages. Book early and save more on peak-season departures.</p>
+                @if ($banners->isNotEmpty())
+                    <p class="hero-card-highlight">{{ $banners->first()->title }}</p>
+                    @if ($banners->first()->subtitle)
+                        <p class="hero-card-sub">{{ $banners->first()->subtitle }}</p>
+                    @endif
+                @endif
+                <a href="{{ route('packages.index') }}" class="btn btn-primary" style="margin-top:0.85rem;width:100%;">Browse deals</a>
+            </div>
+        </div>
+        <div class="container hero-booking reveal is-visible" style="--reveal-delay: 0.25s">
+            @include('partials.booking-widget')
+        </div>
+        <div class="hero-wave" aria-hidden="true"></div>
+    </section>
+
+    <section class="trust-strip">
+        <div class="container trust-strip-inner reveal">
+            <span>✓ Fully customizable itineraries</span>
+            <span>✓ Best price guarantee</span>
+            <span>✓ Expert local guides</span>
+            <span>✓ Safe &amp; verified partners</span>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="section-head reveal">
+                <div>
+                    <p class="section-label">Where to next?</p>
+                    <h2>Popular Destinations</h2>
+                    <p>Handpicked states and regions loved by our travelers</p>
+                </div>
+                <a href="{{ route('packages.index') }}" class="link-arrow">View all</a>
+            </div>
+            <div class="category-grid reveal-stagger">
+                @foreach ($categories as $category)
+                    @php
+                        $catImage = \App\Support\TourImageUrls::resolve($category->image, \App\Support\TourImageUrls::category($category->slug));
+                    @endphp
+                    <a class="category-card" href="{{ route('packages.index', ['category' => $category->slug]) }}" style="--cat-photo: url('{{ $catImage }}')">
+                        <span class="category-overlay" aria-hidden="true"></span>
+                        <span class="category-label">{{ $category->name }}</span>
+                    </a>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    @if ($featured->isNotEmpty())
+        <section class="section section--alt" id="featured">
+            <div class="container">
+                <div class="section-head reveal">
+                    <div>
+                        <p class="section-label">Editor's picks</p>
+                        <h2>Featured Packages</h2>
+                        <p>Best rates for upcoming seasons</p>
+                    </div>
+                </div>
+                <div class="package-grid reveal-stagger">
+                    @foreach ($featured as $package)
+                        @include('partials.package-card', ['package' => $package])
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    <section class="section">
+        <div class="container">
+            <div class="features-grid reveal-stagger">
+                <article class="feature-card">
+                    <span class="feature-icon">🗺️</span>
+                    <h3>Custom itineraries</h3>
+                    <p>Every trip is tailored to your dates, budget, and style — no one-size-fits-all tours.</p>
+                </article>
+                <article class="feature-card">
+                    <span class="feature-icon">💰</span>
+                    <h3>Transparent pricing</h3>
+                    <p>See real discounts and savings upfront. Pay in easy installments where available.</p>
+                </article>
+                <article class="feature-card">
+                    <span class="feature-icon">📞</span>
+                    <h3>Human support</h3>
+                    <p>Speak with travel experts on call — from planning to the day you return home.</p>
+                </article>
+                <article class="feature-card">
+                    <span class="feature-icon">⭐</span>
+                    <h3>Trusted experiences</h3>
+                    <p>Verified hotels, transports, and activities across India's top destinations.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+  @foreach ([
+      'honeymoon' => ['title' => 'Honeymoon Packages', 'subtitle' => 'Begin your journey together with curated romantic escapes.'],
+      'family' => ['title' => 'Family Holiday Packages', 'subtitle' => 'Memorable holidays with your loved ones.'],
+      'popular' => ['title' => 'Lowest Price Trips', 'subtitle' => 'Popular trips at the best prices.', 'id' => 'popular'],
+  ] as $key => $section)
+      @if ($sections[$key]->isNotEmpty())
+          <section class="section @if($key === 'popular') section--alt @endif" @if(!empty($section['id'])) id="{{ $section['id'] }}" @endif>
+              <div class="container">
+                  <div class="section-head reveal">
+                      <div>
+                          <p class="section-label">{{ $key === 'honeymoon' ? 'Romance' : ($key === 'family' ? 'Together' : 'Best value') }}</p>
+                          <h2>{{ $section['title'] }}</h2>
+                          <p>{{ $section['subtitle'] }}</p>
+                      </div>
+                      <a href="{{ route('packages.index', ['section' => $key === 'popular' ? null : $key]) }}" class="link-arrow">See more</a>
+                  </div>
+                  <div class="package-grid reveal-stagger">
+                      @foreach ($sections[$key] as $package)
+                          @include('partials.package-card', ['package' => $package])
+                      @endforeach
+                  </div>
+              </div>
+          </section>
+      @endif
+  @endforeach
+
+    <section class="cta-banner reveal">
+        <div class="container cta-banner-inner">
+            <div>
+                <h2>Ready for your next adventure?</h2>
+                <p>Tell us where you want to go — we'll craft the perfect itinerary and quote within hours.</p>
+            </div>
+            <div class="cta-actions">
+                <a href="{{ route('packages.index') }}" class="btn btn-primary btn-glow">View all packages</a>
+                <a href="tel:{{ preg_replace('/\D/', '', $settings['tour_phone'] ?? '+917876468424') }}" class="btn btn-outline-light">Call for a quote</a>
+            </div>
+        </div>
+    </section>
+@endsection
