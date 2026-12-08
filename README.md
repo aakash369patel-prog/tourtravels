@@ -162,3 +162,15 @@ php artisan db:seed --class=DestinationGuideSeeder
 ```
 
 Set `APP_URL` in `.env` to your live domain so canonical URLs and `robots.txt` Sitemap line are correct (update `public/robots.txt` Sitemap URL for production).
+
+## Reviews & testimonials
+
+- Guests submit reviews on **package** and **destination** pages (moderated before publish)
+- **Admin → Reviews** — approve, reject, feature on homepage
+- Star averages on package cards; `AggregateRating` JSON-LD when reviews exist
+
+Sample reviews:
+
+```bash
+php artisan db:seed --class=ReviewSeeder
+```

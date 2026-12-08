@@ -28,6 +28,27 @@
             </div>
         </div>
     </section>
+    <section class="section section--alt" id="reviews">
+        <div class="container reviews-section">
+            <div class="section-head">
+                <h2>Traveler reviews — {{ $destination->name }}</h2>
+            </div>
+            <div class="reviews-layout">
+                <div class="reviews-list">
+                    @forelse ($reviews as $review)
+                        @include('partials.review-card', ['review' => $review, 'showPackage' => true])
+                    @empty
+                        <p class="meta">No reviews yet for this destination.</p>
+                    @endforelse
+                </div>
+                <div class="reviews-form-panel">
+                    <h3>Review this destination</h3>
+                    @include('partials.review-form', ['categoryId' => $destination->id])
+                </div>
+            </div>
+        </div>
+    </section>
+
     @if ($packages->isNotEmpty())
         <section class="section section--alt">
             <div class="container">

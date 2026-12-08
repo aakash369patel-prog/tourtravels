@@ -37,9 +37,12 @@ class DestinationController extends Controller
             ->limit(8)
             ->get();
 
+        $reviews = $destination->approvedReviews()->with('tourPackage')->latest()->limit(8)->get();
+
         return view('destinations.show', [
             'destination' => $destination,
             'packages' => $packages,
+            'reviews' => $reviews,
             'seo' => SeoMeta::forDestination($destination),
         ]);
     }

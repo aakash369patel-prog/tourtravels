@@ -197,6 +197,18 @@ class SeoMeta
             ];
         }
 
+        $reviewCount = $package->approvedReviewsCount();
+        $reviewAvg = $package->averageRating();
+        if ($reviewCount > 0 && $reviewAvg) {
+            $trip['aggregateRating'] = [
+                '@type' => 'AggregateRating',
+                'ratingValue' => $reviewAvg,
+                'reviewCount' => $reviewCount,
+                'bestRating' => 5,
+                'worstRating' => 1,
+            ];
+        }
+
         $offer = [
             '@type' => 'Offer',
             'url' => $url,

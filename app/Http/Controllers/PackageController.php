@@ -51,8 +51,12 @@ class PackageController extends Controller
 
         $trainCombo = TourTrainCombo::forPackage($package);
 
+        $reviews = $package->approvedReviews()->latest()->limit(12)->get();
+        $reviewAverage = $package->averageRating();
+        $reviewCount = $package->approvedReviewsCount();
+
         $seo = SeoMeta::forPackage($package);
 
-        return view('packages.show', compact('package', 'related', 'trainCombo', 'seo'));
+        return view('packages.show', compact('package', 'related', 'trainCombo', 'seo', 'reviews', 'reviewAverage', 'reviewCount'));
     }
 }

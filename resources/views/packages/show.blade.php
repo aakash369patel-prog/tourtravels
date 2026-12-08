@@ -31,6 +31,14 @@
                     <p class="meta">{{ $package->subtitle }}</p>
                 @endif
 
+                @if ($reviewCount > 0 && $reviewAverage)
+                    <div class="package-rating-summary">
+                        @include('partials.star-rating', ['rating' => $reviewAverage, 'size' => 'md'])
+                        <span><strong>{{ number_format($reviewAverage, 1) }}</strong> · {{ $reviewCount }} review{{ $reviewCount === 1 ? '' : 's' }}</span>
+                        <a href="#reviews" class="link-arrow" style="font-size:0.85rem;">Read reviews</a>
+                    </div>
+                @endif
+
                 <div class="package-meta-chips">
                     <span>{{ $package->category->name }}</span>
                     @if ($package->duration_label)
@@ -189,6 +197,30 @@
                     <button class="btn btn-primary" type="submit" style="width:100%;">Submit Enquiry</button>
                 </form>
             </aside>
+        </div>
+    </section>
+
+    <section class="section section--alt" id="reviews">
+        <div class="container reviews-section">
+            <div class="section-head">
+                <div>
+                    <h2>Traveler reviews</h2>
+                    <p>Real feedback from guests — new reviews are moderated for quality.</p>
+                </div>
+            </div>
+            <div class="reviews-layout">
+                <div class="reviews-list">
+                    @forelse ($reviews as $review)
+                        @include('partials.review-card', ['review' => $review])
+                    @empty
+                        <p class="meta">No approved reviews yet. Be the first to share your experience.</p>
+                    @endforelse
+                </div>
+                <div class="reviews-form-panel">
+                    <h3>Write a review</h3>
+                    @include('partials.review-form', ['packageId' => $package->id])
+                </div>
+            </div>
         </div>
     </section>
 

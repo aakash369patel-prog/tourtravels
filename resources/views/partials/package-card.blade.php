@@ -18,6 +18,13 @@
     </div>
     <div class="package-body">
         <h3><a href="{{ route('packages.show', $package->slug) }}">{{ $package->title }}</a></h3>
+        @php $avg = $package->averageRating(); $rc = $package->approvedReviewsCount(); @endphp
+        @if ($rc > 0 && $avg)
+            <div class="package-card-rating meta">
+                @include('partials.star-rating', ['rating' => $avg, 'size' => 'sm'])
+                {{ number_format($avg, 1) }} ({{ $rc }})
+            </div>
+        @endif
         <div class="meta">
             @if ($package->duration_label)
                 {{ $package->duration_label }}

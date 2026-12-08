@@ -108,6 +108,25 @@
         </section>
     @endif
 
+    @if ($testimonials->isNotEmpty())
+        <section class="section">
+            <div class="container">
+                <div class="section-head reveal">
+                    <div>
+                        <p class="section-label">Trusted travelers</p>
+                        <h2>Reviews &amp; testimonials</h2>
+                        <p>What guests say about their trips with us</p>
+                    </div>
+                </div>
+                <div class="reviews-grid reveal-stagger">
+                    @foreach ($testimonials as $review)
+                        @include('partials.review-card', ['review' => $review, 'showPackage' => true])
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
     @if ($tourTrainPackages->isNotEmpty())
         <section class="section section--alt">
             <div class="container">

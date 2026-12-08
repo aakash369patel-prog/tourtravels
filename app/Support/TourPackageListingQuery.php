@@ -22,6 +22,7 @@ class TourPackageListingQuery
         return TourPackage::query()
             ->with('category')
             ->withCount('bookingInquiries')
+            ->withPublicReviewStats()
             ->where('is_active', true);
     }
 

@@ -8,6 +8,7 @@
         <div class="stat-card"><strong>Packages</strong><div style="font-size:1.6rem;">{{ $packageCount }}</div></div>
         <div class="stat-card"><strong>Categories</strong><div style="font-size:1.6rem;">{{ $categoryCount }}</div></div>
         <div class="stat-card"><strong>Inquiries</strong><div style="font-size:1.6rem;">{{ $inquiryCount }}</div></div>
+        <div class="stat-card"><strong>Pending reviews</strong><div style="font-size:1.6rem;"><a href="{{ route('admin.reviews.index', ['status' => 'pending']) }}">{{ $pendingReviews }}</a></div></div>
     </div>
 
     <h2>Latest Inquiries</h2>
