@@ -175,6 +175,25 @@ Sample reviews:
 php artisan db:seed --class=ReviewSeeder
 ```
 
+## Customer accounts (optional login)
+
+Booking and train enquiry forms work **without** login. When enabled, customers can register at `/register` or sign in at `/login` to:
+
+- See **enquiry history** and status (`new` → `contacted` → `quoted` → `booked` → `closed`)
+- **Wishlist** packages (Save on package pages)
+- Update **profile** (name, phone, password)
+- View **advance payment** receipts (when Razorpay is enabled)
+
+Past enquiries are linked automatically when the customer registers or logs in with the **same email** used on the form.
+
+```env
+CUSTOMER_ACCOUNTS_ENABLED=true
+```
+
+Or **Admin → Site Settings → Customer accounts enabled**. Set to disabled to turn off wishlist and enquiry tracking only; `/login` remains available if online payments are enabled.
+
+Staff use `/admin/login` — separate from customer accounts.
+
 ## Online advance payment (optional, Razorpay)
 
 **Customer login required** (`/register`, `/login`). Staff use `/admin/login` separately.

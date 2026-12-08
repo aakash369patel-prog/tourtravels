@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
             'customer' => \App\Http\Middleware\EnsureCustomer::class,
             'guest.customer' => \App\Http\Middleware\RedirectIfAdminAuth::class,
+            'customer.accounts' => \App\Http\Middleware\EnsureCustomerAccountsEnabled::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

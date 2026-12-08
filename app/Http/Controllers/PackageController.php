@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\TourPackage;
+use App\Support\CustomerAccountSettings;
 use App\Support\PaymentSettings;
 use App\Support\SeoMeta;
 use App\Support\TourPackageListingQuery;
@@ -61,6 +62,12 @@ class PackageController extends Controller
         $paymentsEnabled = PaymentSettings::isOperational();
         $customerCanPay = $paymentsEnabled && auth()->check() && ! auth()->user()->is_admin;
 
+        $customerAccountsEnabled = CustomerAccountSettings::enabled();
+        $inWishlist = $customerAccountsEnabled
+            && auth()->check()
+            && ! auth()->user()->is_admin
+            && auth()->user()->hasWishlisted($package);
+
         return view('packages.show', compact(
             'package',
             'related',
@@ -71,6 +78,8 @@ class PackageController extends Controller
             'reviewCount',
             'paymentsEnabled',
             'customerCanPay',
+            'customerAccountsEnabled',
+            'inWishlist',
         ));
     }
 }

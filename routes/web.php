@@ -11,6 +11,7 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\Customer\AccountController;
 use App\Http\Controllers\Customer\AuthController as CustomerAuthController;
 use App\Http\Controllers\Customer\PackagePaymentController;
+use App\Http\Controllers\Customer\WishlistController;
 use App\Http\Controllers\DestinationController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
@@ -31,18 +32,22 @@ Route::get('/packages/{slug}', [PackageController::class, 'show'])->name('packag
 Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.store');
 Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');
 
-Route::middleware('guest.customer')->group(function () {
+Route::middleware(['customer.accounts', 'guest.customer'])->group(function () {
     Route::get('/login', [CustomerAuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [CustomerAuthController::class, 'login'])->name('login.submit');
     Route::get('/register', [CustomerAuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [CustomerAuthController::class, 'register'])->name('register.submit');
 });
 
-Route::post('/logout', [CustomerAuthController::class, 'logout'])->middleware('auth')->name('logout');
+Route::post('/logout', [CustomerAuthController::class, 'logout'])->middleware(['auth', 'customer.accounts'])->name('logout');
 
-Route::prefix('account')->middleware(['auth', 'customer'])->name('account.')->group(function () {
+Route::prefix('account')->middleware(['auth', 'customer', 'customer.accounts'])->name('account.')->group(function () {
     Route::get('/', [AccountController::class, 'dashboard'])->name('dashboard');
+    Route::put('/profile', [AccountController::class, 'updateProfile'])->name('profile.update');
+    Route::get('/inquiries/{inquiry}', [AccountController::class, 'showInquiry'])->name('inquiries.show');
     Route::get('/receipts/{receiptNumber}', [AccountController::class, 'showReceipt'])->name('receipt');
+    Route::post('/wishlist/{package}', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
+    Route::delete('/wishlist/{package}', [WishlistController::class, 'destroy'])->name('wishlist.destroy');
     Route::post('/packages/{package}/pay-advance/order', [PackagePaymentController::class, 'createOrder'])->name('payments.order');
     Route::post('/payments/verify', [PackagePaymentController::class, 'verify'])->name('payments.verify');
 });

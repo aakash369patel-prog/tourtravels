@@ -39,9 +39,9 @@
                             @csrf
                             @method('PATCH')
                             <select name="status" class="form-control">
-                                <option value="new" @selected($inquiry->status === 'new')>new</option>
-                                <option value="contacted" @selected($inquiry->status === 'contacted')>contacted</option>
-                                <option value="closed" @selected($inquiry->status === 'closed')>closed</option>
+                                @foreach (['new', 'contacted', 'quoted', 'booked', 'closed'] as $status)
+                                    <option value="{{ $status }}" @selected($inquiry->status === $status)>{{ $status }}</option>
+                                @endforeach
                             </select>
                             <button class="btn btn-primary" type="submit">Save</button>
                         </form>

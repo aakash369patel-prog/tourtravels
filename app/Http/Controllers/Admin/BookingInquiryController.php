@@ -17,7 +17,7 @@ class BookingInquiryController extends Controller
 
     public function updateStatus(Request $request, BookingInquiry $inquiry)
     {
-        $request->validate(['status' => 'required|in:new,contacted,closed']);
+        $request->validate(['status' => 'required|in:new,contacted,quoted,booked,closed']);
 
         $inquiry->update(['status' => $request->status]);
 

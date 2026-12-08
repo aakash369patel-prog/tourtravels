@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\CustomerInquiryLinker;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rules\Password;
@@ -39,6 +40,7 @@ class AuthController extends Controller
         }
 
         $request->session()->regenerate();
+        app(CustomerInquiryLinker::class)->linkForUser($request->user());
         $redirect = $request->input('redirect');
 
         return redirect()->to($redirect ?: route('account.dashboard'));
@@ -76,8 +78,9 @@ class AuthController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
+        app(CustomerInquiryLinker::class)->linkForUser($user);
 
-        return redirect()->route('account.dashboard')->with('success', 'Welcome! You can now pay package advance online when enabled.');
+        return redirect()->route('account.dashboard')->with('success', 'Welcome! Your past enquiries on this email are now linked to your account.');
     }
 
     public function logout(Request $request)

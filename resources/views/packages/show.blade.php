@@ -26,7 +26,19 @@
                     @endif
                 </div>
 
-                <h1 class="package-detail-title">{{ $package->title }}</h1>
+                <div class="package-title-row">
+                    <h1 class="package-detail-title">{{ $package->title }}</h1>
+                    @if (($customerAccountsEnabled ?? false) && auth()->check() && ! auth()->user()->is_admin)
+                        <form method="post" action="{{ route('account.wishlist.toggle', $package) }}" class="wishlist-toggle-form">
+                            @csrf
+                            <button type="submit" class="btn btn-ghost wishlist-btn @if ($inWishlist ?? false) is-active @endif" aria-pressed="{{ ($inWishlist ?? false) ? 'true' : 'false' }}">
+                                {{ ($inWishlist ?? false) ? 'Saved' : 'Save' }}
+                            </button>
+                        </form>
+                    @elseif (($customerAccountsEnabled ?? false) && ! auth()->check())
+                        <a href="{{ route('login', ['redirect' => url()->current()]) }}" class="btn btn-ghost wishlist-btn">Save package</a>
+                    @endif
+                </div>
                 @if ($package->subtitle)
                     <p class="meta">{{ $package->subtitle }}</p>
                 @endif

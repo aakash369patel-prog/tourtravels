@@ -2091,6 +2091,98 @@ img {
     }
 }
 
+.package-title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.wishlist-btn.is-active {
+    color: var(--primary, #0d9488);
+    border-color: currentColor;
+}
+
+.account-dashboard .section-head {
+    align-items: flex-start;
+    margin-bottom: 1.25rem;
+}
+
+.account-panel {
+    background: #fff;
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 0.75rem;
+    padding: 1.25rem 1.35rem;
+    margin-bottom: 1.25rem;
+}
+
+.account-panel h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.15rem;
+}
+
+.account-inquiry-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border, #e2e8f0);
+}
+
+.account-inquiry-row:last-child {
+    border-bottom: none;
+}
+
+.inquiry-status {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.inquiry-status--new {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+
+.inquiry-status--contacted {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.inquiry-status--quoted {
+    background: #ede9fe;
+    color: #6d28d9;
+}
+
+.inquiry-status--booked {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.inquiry-status--closed {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+.account-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.account-table th,
+.account-table td {
+    padding: 0.5rem 0.35rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border, #e2e8f0);
+}
+
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;

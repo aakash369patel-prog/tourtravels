@@ -28,13 +28,22 @@
                 <a href="{{ route('trains.index') }}">Train Booking</a>
                 <a href="{{ route('packages.index', ['section' => 'honeymoon']) }}">Honeymoon</a>
                 <a href="{{ route('packages.index', ['section' => 'family']) }}">Family</a>
-                @auth
-                    @if (! auth()->user()->is_admin)
-                        <a href="{{ route('account.dashboard') }}">My account</a>
-                    @endif
-                @else
-                    <a href="{{ route('login') }}">Login</a>
-                @endauth
+                @php
+                    $customerLoginEnabled = \App\Support\CustomerAccountSettings::enabled()
+                        || \App\Support\PaymentSettings::isOperational();
+                @endphp
+                @if ($customerLoginEnabled)
+                    @auth
+                        @if (! auth()->user()->is_admin)
+                            <a href="{{ route('account.dashboard') }}">My account</a>
+                        @endif
+                    @else
+                        <a href="{{ route('login') }}">Login</a>
+                        @if (\App\Support\CustomerAccountSettings::enabled())
+                            <a href="{{ route('register') }}">Register</a>
+                        @endif
+                    @endauth
+                @endif
                 <a href="tel:{{ preg_replace('/\D/', '', $contactPhone ?? '+917876468424') }}" class="btn btn-primary">Call Now</a>
             </nav>
         </div>

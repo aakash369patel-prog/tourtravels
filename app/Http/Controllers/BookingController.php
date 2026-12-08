@@ -43,6 +43,16 @@ class BookingController extends Controller
             $validated['tour_package_id'] = null;
         }
 
+        $user = $request->user();
+        if ($user && ! $user->is_admin) {
+            $validated['user_id'] = $user->id;
+            $validated['name'] = $user->name;
+            $validated['email'] = $user->email;
+            if (! empty($user->phone)) {
+                $validated['phone'] = $user->phone;
+            }
+        }
+
         $inquiry = BookingInquiry::query()->create($validated);
         $this->notifications->send($inquiry);
 
@@ -51,7 +61,7 @@ class BookingController extends Controller
             : null;
 
         if ($redirect) {
-            return redirect()->route('packages.show', $redirect)->with('success', 'Thank you! Our team will contact you shortly.');
+            return redirect()->route('packages.show', $redirect)->with('success', 'Thank you! Our team will contact you shortly. Track status in My account if you are logged in.');
         }
 
         if ($type === 'train') {

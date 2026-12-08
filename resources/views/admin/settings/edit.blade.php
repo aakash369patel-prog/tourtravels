@@ -20,6 +20,13 @@
                             <option value="0" @selected($value === '0')>Disabled</option>
                         </select>
                         <p style="margin:0.35rem 0 0;font-size:0.85rem;color:#64748b;">Customer login required. Needs Razorpay keys when enabled.</p>
+                    @elseif ($key === 'customer_accounts_enabled')
+                        <select class="form-control" style="width:100%;max-width:240px;" name="settings[{{ $key }}]">
+                            <option value="" @selected($value === '' || $value === null)>Use .env default</option>
+                            <option value="1" @selected($value === '1')>Enabled</option>
+                            <option value="0" @selected($value === '0')>Disabled</option>
+                        </select>
+                        <p style="margin:0.35rem 0 0;font-size:0.85rem;color:#64748b;">Optional customer login for enquiry history, wishlist, and profile. Login/register routes stay available when online payments are enabled.</p>
                     @elseif ($key === 'booking_notify_email')
                         <input class="form-control" style="width:100%;" name="settings[{{ $key }}]" value="{{ $value }}" placeholder="sales@yourcompany.com, manager@yourcompany.com">
                         <p style="margin:0.35rem 0 0;font-size:0.85rem;color:#64748b;">Comma-separated inboxes for new tour &amp; train enquiry emails. Leave empty to use <code>BOOKING_NOTIFY_ADMIN_EMAILS</code> in .env or the admin user email.</p>

@@ -7,6 +7,7 @@ use App\Support\TourTrainCombo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class TourPackage extends Model
@@ -75,6 +76,11 @@ class TourPackage extends Model
     public function bookingInquiries(): HasMany
     {
         return $this->hasMany(BookingInquiry::class);
+    }
+
+    public function wishlistedByUsers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'package_wishlists')->withTimestamps();
     }
 
     public function reviews(): HasMany
