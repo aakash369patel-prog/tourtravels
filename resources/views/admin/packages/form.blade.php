@@ -1,6 +1,7 @@
 @extends('layouts.admin')
 
 @php
+    use App\Support\TourPackageContentParser;
     $destinationsText = old('destinations_text');
     if ($destinationsText === null && ! empty($package->destinations)) {
         $destinationsText = collect($package->destinations)->map(function ($d) {
@@ -9,6 +10,8 @@
                 : ($d['name'] ?? '');
         })->implode("\n");
     }
+    $itineraryDaysText = old('itinerary_days_text', TourPackageContentParser::itineraryDaysToText($package->itinerary_days));
+    $addonsText = old('addons_text', TourPackageContentParser::addonsToText($package->price_addons));
 @endphp
 
 @section('title', $package->exists ? 'Edit Package' : 'Create Package')
@@ -90,16 +93,59 @@
             <textarea class="form-control" style="width:100%;" name="description" rows="4">{{ old('description', $package->description) }}</textarea>
         </div>
         <div class="form-group">
-            <label>Itinerary</label>
-            <textarea class="form-control" style="width:100%;" name="itinerary" rows="5">{{ old('itinerary', $package->itinerary) }}</textarea>
+            <label>Itinerary (short summary — optional)</label>
+            <textarea class="form-control" style="width:100%;" name="itinerary" rows="3">{{ old('itinerary', $package->itinerary) }}</textarea>
+        </div>
+        <div class="form-group">
+            <label>Day-wise itinerary (one line per day: <code>Day 1|Title|Activities...</code>)</label>
+            <textarea class="form-control" style="width:100%;" name="itinerary_days_text" rows="6" placeholder="Day 1|Arrival in Manali|Pickup, check-in and Mall Road visit.">{{ $itineraryDaysText }}</textarea>
         </div>
         <div class="form-group">
             <label>Inclusions</label>
             <textarea class="form-control" style="width:100%;" name="inclusions" rows="4">{{ old('inclusions', $package->inclusions) }}</textarea>
         </div>
         <div class="form-group">
-            <label>Package image</label>
+            <label>Exclusions</label>
+            <textarea class="form-control" style="width:100%;" name="exclusions" rows="3" placeholder="Personal expenses, lunch/dinner unless stated, airfare...">{{ old('exclusions', $package->exclusions) }}</textarea>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.75rem;">
+            <div>
+                <label>Hotel category</label>
+                <input class="form-control" style="width:100%;" name="hotel_category" value="{{ old('hotel_category', $package->hotel_category) }}" placeholder="3 Star Deluxe">
+            </div>
+            <div>
+                <label>Best season</label>
+                <input class="form-control" style="width:100%;" name="best_season" value="{{ old('best_season', $package->best_season) }}" placeholder="Apr – Jun, Oct – Feb">
+            </div>
+            <div>
+                <label>Map search (Google)</label>
+                <input class="form-control" style="width:100%;" name="map_query" value="{{ old('map_query', $package->map_query) }}" placeholder="Manali, Himachal Pradesh">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Child price (% of adult — ages 5–11)</label>
+            <input class="form-control" style="width:120px;" type="number" min="0" max="100" name="child_price_percent" value="{{ old('child_price_percent', $package->child_price_percent ?? 70) }}">
+        </div>
+        <div class="form-group">
+            <label>Price add-ons (one per line: <code>Label|price|per_person</code> or <code>per_booking</code>)</label>
+            <textarea class="form-control" style="width:100%;" name="addons_text" rows="3" placeholder="Private cab upgrade|2500|per_booking">{{ $addonsText }}</textarea>
+        </div>
+        <div class="form-group">
+            <label>Package cover image</label>
             <input type="file" name="image" accept="image/*">
+        </div>
+        <div class="form-group">
+            <label>Gallery images (optional, multiple)</label>
+            <input type="file" name="gallery[]" accept="image/*" multiple>
+            @if (! empty($package->gallery))
+                <div style="display:grid;gap:0.5rem;margin-top:0.5rem;">
+                    @foreach ($package->gallery as $path)
+                        <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.9rem;">
+                            <input type="checkbox" name="remove_gallery[]" value="{{ $path }}"> Remove {{ basename($path) }}
+                        </label>
+                    @endforeach
+                </div>
+            @endif
         </div>
         <div style="display:flex;gap:1rem;flex-wrap:wrap;">
             <label><input type="checkbox" name="is_customizable" value="1" @checked(old('is_customizable', $package->is_customizable ?? true))> Customizable</label>

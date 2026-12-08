@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\TourPackage;
+use App\Support\TourPackageContentParser;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -64,6 +65,17 @@ class TourPackageController extends Controller
             'description' => 'nullable|string',
             'itinerary' => 'nullable|string',
             'inclusions' => 'nullable|string',
+            'exclusions' => 'nullable|string',
+            'hotel_category' => 'nullable|string|max:120',
+            'best_season' => 'nullable|string|max:120',
+            'map_query' => 'nullable|string|max:255',
+            'itinerary_days_text' => 'nullable|string',
+            'addons_text' => 'nullable|string',
+            'child_price_percent' => 'nullable|integer|min:0|max:100',
+            'gallery' => 'nullable|array',
+            'gallery.*' => 'image|max:4096',
+            'remove_gallery' => 'nullable|array',
+            'remove_gallery.*' => 'string|max:500',
             'duration_nights' => 'required|integer|min:0',
             'duration_days' => 'required|integer|min:0',
             'departure_city' => 'nullable|string|max:120',
@@ -105,6 +117,28 @@ class TourPackageController extends Controller
             ->all();
 
         unset($data['destinations_text']);
+
+        $data['itinerary_days'] = TourPackageContentParser::itineraryDaysFromText($data['itinerary_days_text'] ?? '');
+        $data['price_addons'] = TourPackageContentParser::addonsFromText($data['addons_text'] ?? '');
+        $data['child_price_percent'] = (int) ($data['child_price_percent'] ?? 70);
+        unset($data['itinerary_days_text'], $data['addons_text'], $data['gallery'], $data['remove_gallery']);
+
+        $gallery = $package?->gallery ?? [];
+        if (is_array($gallery) === false) {
+            $gallery = [];
+        }
+        $remove = $request->input('remove_gallery', []);
+        if (is_array($remove) && $remove !== []) {
+            $gallery = array_values(array_filter($gallery, fn ($path) => ! in_array($path, $remove, true)));
+        }
+        if ($request->hasFile('gallery')) {
+            foreach ($request->file('gallery') as $file) {
+                if ($file) {
+                    $gallery[] = $file->store('packages/gallery', 'public');
+                }
+            }
+        }
+        $data['gallery'] = $gallery !== [] ? $gallery : null;
 
         if ($request->hasFile('image')) {
             $data['image'] = $request->file('image')->store('packages', 'public');

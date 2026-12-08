@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\TourImageUrls;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -16,6 +17,14 @@ class TourPackage extends Model
         'description',
         'itinerary',
         'inclusions',
+        'exclusions',
+        'hotel_category',
+        'best_season',
+        'map_query',
+        'gallery',
+        'itinerary_days',
+        'child_price_percent',
+        'price_addons',
         'duration_nights',
         'duration_days',
         'departure_city',
@@ -38,6 +47,10 @@ class TourPackage extends Model
     {
         return [
             'destinations' => 'array',
+            'gallery' => 'array',
+            'itinerary_days' => 'array',
+            'price_addons' => 'array',
+            'child_price_percent' => 'integer',
             'price_original' => 'decimal:2',
             'price_discounted' => 'decimal:2',
             'book_advance_amount' => 'decimal:2',
@@ -70,5 +83,49 @@ class TourPackage extends Model
         }
 
         return '';
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function galleryUrls(): array
+    {
+        $fallback = TourImageUrls::package($this->slug);
+        $paths = $this->gallery ?? [];
+        $urls = [];
+
+        foreach ($paths as $path) {
+            if (is_string($path) && $path !== '') {
+                $urls[] = TourImageUrls::resolve($path, $fallback);
+            }
+        }
+
+        if ($urls === [] && $this->image) {
+            $urls[] = TourImageUrls::resolve($this->image, $fallback);
+        }
+
+        return $urls === [] ? [$fallback] : $urls;
+    }
+
+    public function mapEmbedUrl(): ?string
+    {
+        $query = trim((string) $this->map_query);
+        if ($query === '') {
+            $first = $this->destinations[0]['name'] ?? null;
+            if (is_string($first) && $first !== '') {
+                $query = $first.', India';
+            }
+        }
+
+        if ($query === '') {
+            return null;
+        }
+
+        return 'https://maps.google.com/maps?q='.rawurlencode($query).'&z=8&output=embed';
+    }
+
+    public function usesPerCouplePricing(): bool
+    {
+        return str_contains(strtolower((string) $this->price_unit), 'couple');
     }
 }

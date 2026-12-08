@@ -870,6 +870,179 @@ img {
     min-width: unset;
 }
 
+.package-detail-title {
+    margin: 1rem 0 0.35rem;
+    font-size: 1.65rem;
+}
+
+.package-meta-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 1rem;
+}
+
+.package-meta-chips span {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.28rem 0.55rem;
+    border-radius: 999px;
+    background: #f0fdfa;
+    color: #0f766e;
+    border: 1px solid #99f6e4;
+}
+
+.package-gallery-main {
+    width: 100%;
+    border-radius: 0.75rem;
+    aspect-ratio: 16/9;
+    object-fit: cover;
+    margin-bottom: 0.5rem;
+}
+
+.package-gallery-thumbs {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+}
+
+.package-gallery-thumb {
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    cursor: pointer;
+    background: none;
+    width: 72px;
+    height: 52px;
+}
+
+.package-gallery-thumb.is-active {
+    border-color: var(--primary, #0d9488);
+}
+
+.package-gallery-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.detail-section-title {
+    margin: 1.25rem 0 0.5rem;
+    font-size: 1.05rem;
+}
+
+.detail-list {
+    margin: 0;
+    padding-left: 1.1rem;
+}
+
+.detail-prose {
+    font-size: 0.95rem;
+    color: #334155;
+}
+
+.detail-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.itinerary-timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-left: 2px solid #ccfbf1;
+}
+
+.itinerary-day {
+    position: relative;
+    padding: 0 0 1rem 1rem;
+    margin-left: 0.35rem;
+}
+
+.itinerary-day-num {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #0d9488;
+    margin-bottom: 0.25rem;
+}
+
+.itinerary-day-body p {
+    margin: 0.35rem 0 0;
+    font-size: 0.92rem;
+    color: #475569;
+}
+
+.package-map {
+    border-radius: 0.75rem;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    aspect-ratio: 16/9;
+}
+
+.package-map iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.package-price-banner {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+}
+
+.price-calculator {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    padding: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.calc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+}
+
+.calc-total {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #0d9488;
+    margin: 0.65rem 0 0.25rem;
+}
+
+.addon-list {
+    display: grid;
+    gap: 0.4rem;
+}
+
+.addon-item {
+    display: flex;
+    gap: 0.45rem;
+    font-size: 0.88rem;
+    align-items: flex-start;
+    cursor: pointer;
+}
+
+.addon-item em {
+    font-style: normal;
+    color: #64748b;
+    font-size: 0.82rem;
+}
+
+@media (max-width: 720px) {
+    .detail-split {
+        grid-template-columns: 1fr;
+    }
+}
+
 .admin-shell {
     display: grid;
     grid-template-columns: 240px 1fr;
