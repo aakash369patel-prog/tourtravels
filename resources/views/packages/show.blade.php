@@ -3,26 +3,65 @@
 @section('title', $package->title.' - '.config('app.name'))
 
 @section('content')
+    @php
+        $galleryUrls = $package->galleryUrls();
+        $mainImage = $galleryUrls[0];
+        $itineraryDays = $package->itinerary_days ?? [];
+        $addons = $package->price_addons ?? [];
+        $mapUrl = $package->mapEmbedUrl();
+    @endphp
     <section class="section">
         <div class="container package-detail">
             <article class="detail-panel">
-                @php
-                    $imageUrl = \App\Support\TourImageUrls::resolve($package->image, \App\Support\TourImageUrls::package($package->slug));
-                @endphp
-                <img src="{{ $imageUrl }}" alt="{{ $package->title }}" style="width:100%;border-radius:0.75rem;margin-bottom:1rem;aspect-ratio:16/9;object-fit:cover;">
-                <h1 style="margin:0 0 0.5rem;">{{ $package->title }}</h1>
+                <div class="package-gallery" data-package-gallery>
+                    <img src="{{ $mainImage }}" alt="{{ $package->title }}" class="package-gallery-main" data-gallery-main>
+                    @if (count($galleryUrls) > 1)
+                        <div class="package-gallery-thumbs">
+                            @foreach ($galleryUrls as $url)
+                                <button type="button" class="package-gallery-thumb @if ($loop->first) is-active @endif" data-gallery-thumb data-gallery-src="{{ $url }}" aria-label="View image {{ $loop->iteration }}">
+                                    <img src="{{ $url }}" alt="">
+                                </button>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+
+                <h1 class="package-detail-title">{{ $package->title }}</h1>
                 @if ($package->subtitle)
                     <p class="meta">{{ $package->subtitle }}</p>
                 @endif
-                <p class="meta">
-                    {{ $package->category->name }}
-                    @if ($package->duration_label) • {{ $package->duration_label }} @endif
-                    @if ($package->departure_city) • Ex-{{ $package->departure_city }} @endif
-                </p>
+
+                @if ($reviewCount > 0 && $reviewAverage)
+                    <div class="package-rating-summary">
+                        @include('partials.star-rating', ['rating' => $reviewAverage, 'size' => 'md'])
+                        <span><strong>{{ number_format($reviewAverage, 1) }}</strong> · {{ $reviewCount }} review{{ $reviewCount === 1 ? '' : 's' }}</span>
+                        <a href="#reviews" class="link-arrow" style="font-size:0.85rem;">Read reviews</a>
+                    </div>
+                @endif
+
+                <div class="package-meta-chips">
+                    <span>{{ $package->category->name }}</span>
+                    @if ($package->duration_label)
+                        <span>{{ $package->duration_label }}</span>
+                    @endif
+                    @if ($package->departure_city)
+                        <span>Ex-{{ $package->departure_city }}</span>
+                    @endif
+                    @if ($package->hotel_category)
+                        <span>{{ $package->hotel_category }}</span>
+                    @endif
+                    @if ($package->best_season)
+                        <span>Best: {{ $package->best_season }}</span>
+                    @endif
+                </div>
+
+                @if ($trainCombo ?? null)
+                    @include('partials.tour-train-combo', ['trainCombo' => $trainCombo, 'package' => $package])
+                @endif
 
                 @if (! empty($package->destinations))
-                    <h3>Destinations</h3>
-                    <ul>
+                    <h3 class="detail-section-title">Destinations</h3>
+                    <ul class="detail-list">
                         @foreach ($package->destinations as $dest)
                             <li>{{ $dest['name'] }}@if (! empty($dest['nights'])) — {{ $dest['nights'] }} Night(s) @endif</li>
                         @endforeach
@@ -30,21 +69,53 @@
                 @endif
 
                 @if ($package->description)
-                    <h3>Overview</h3>
-                    <p>{!! nl2br(e($package->description)) !!}</p>
+                    <h3 class="detail-section-title">Overview</h3>
+                    <div class="detail-prose">{!! nl2br(e($package->description)) !!}</div>
                 @endif
 
-                @if ($package->itinerary)
-                    <h3>Itinerary</h3>
-                    <p>{!! nl2br(e($package->itinerary)) !!}</p>
+                @if (! empty($itineraryDays))
+                    <h3 class="detail-section-title">Day-wise itinerary</h3>
+                    <ol class="itinerary-timeline">
+                        @foreach ($itineraryDays as $day)
+                            <li class="itinerary-day">
+                                <span class="itinerary-day-num">Day {{ $day['day'] ?? $loop->iteration }}</span>
+                                <div class="itinerary-day-body">
+                                    <strong>{{ $day['title'] ?? 'Activities' }}</strong>
+                                    @if (! empty($day['body']))
+                                        <p>{{ $day['body'] }}</p>
+                                    @endif
+                                </div>
+                            </li>
+                        @endforeach
+                    </ol>
+                @elseif ($package->itinerary)
+                    <h3 class="detail-section-title">Itinerary</h3>
+                    <div class="detail-prose">{!! nl2br(e($package->itinerary)) !!}</div>
                 @endif
 
-                @if ($package->inclusions)
-                    <h3>Inclusions</h3>
-                    <p>{!! nl2br(e($package->inclusions)) !!}</p>
+                <div class="detail-split">
+                    @if ($package->inclusions)
+                        <div>
+                            <h3 class="detail-section-title">Inclusions</h3>
+                            <div class="detail-prose">{!! nl2br(e($package->inclusions)) !!}</div>
+                        </div>
+                    @endif
+                    @if ($package->exclusions)
+                        <div>
+                            <h3 class="detail-section-title">Exclusions</h3>
+                            <div class="detail-prose">{!! nl2br(e($package->exclusions)) !!}</div>
+                        </div>
+                    @endif
+                </div>
+
+                @if ($mapUrl)
+                    <h3 class="detail-section-title">Map</h3>
+                    <div class="package-map">
+                        <iframe src="{{ $mapUrl }}" title="Map for {{ $package->title }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+                    </div>
                 @endif
 
-                <div class="price-row" style="margin-top:1rem;">
+                <div class="price-row package-price-banner">
                     @if ($package->price_original > $package->price_discounted)
                         <span class="price-old">₹{{ number_format($package->price_original, 0) }}</span>
                     @endif
@@ -56,9 +127,46 @@
                 @endif
             </article>
 
-            <aside class="booking-panel">
-                <h2 style="margin-top:0;">Book / Enquire</h2>
-                <form method="post" action="{{ route('bookings.store') }}">
+            <aside class="booking-panel" id="package-enquiry">
+                <div
+                    class="price-calculator"
+                    data-package-calculator
+                    data-adult-price="{{ (float) $package->price_discounted }}"
+                    data-child-percent="{{ (int) ($package->child_price_percent ?? 70) }}"
+                    data-per-couple="{{ $package->usesPerCouplePricing() ? '1' : '0' }}"
+                    data-price-unit="{{ e($package->price_unit) }}"
+                >
+                    <h2 style="margin-top:0;">Price estimate</h2>
+                    <p class="meta" style="margin-bottom:0.75rem;">Indicative total — final quote may vary after customization.</p>
+                    <div class="calc-grid">
+                        <div class="form-group">
+                            <label>Adults</label>
+                            <input class="form-control" type="number" min="1" max="20" value="2" data-calc-adults>
+                        </div>
+                        <div class="form-group">
+                            <label>Children (5–11)</label>
+                            <input class="form-control" type="number" min="0" max="20" value="0" data-calc-children>
+                        </div>
+                    </div>
+                    @if (! empty($addons))
+                        <div class="form-group">
+                            <label>Optional add-ons</label>
+                            <div class="addon-list">
+                                @foreach ($addons as $addon)
+                                    <label class="addon-item">
+                                        <input type="checkbox" data-addon data-addon-label="{{ $addon['label'] }}" data-addon-price="{{ $addon['price'] }}" data-addon-billing="{{ $addon['billing'] }}">
+                                        <span>{{ $addon['label'] }} <em>(+ ₹{{ number_format($addon['price'], 0) }} {{ str_replace('_', ' ', $addon['billing']) }})</em></span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+                    <p class="calc-total" data-calc-total>₹0</p>
+                    <p class="meta calc-breakdown" data-calc-breakdown></p>
+                </div>
+
+                <h2>Book / Enquire</h2>
+                <form method="post" action="{{ route('bookings.store') }}" data-enquiry-form>
                     @csrf
                     <input type="hidden" name="inquiry_type" value="tour">
                     <input type="hidden" name="tour_package_id" value="{{ $package->id }}">
@@ -81,17 +189,38 @@
                         <label>Travel date</label>
                         <input class="form-control" type="date" name="travel_date" value="{{ old('travel_date') }}">
                     </div>
-                    <div class="form-group">
-                        <label>Travelers</label>
-                        <input class="form-control" type="number" min="1" name="travelers_count" value="{{ old('travelers_count', 2) }}" required>
-                    </div>
+                    <input type="hidden" name="travelers_count" value="{{ old('travelers_count', 2) }}" data-travelers-total>
                     <div class="form-group">
                         <label>Message</label>
-                        <textarea class="form-control" name="message" rows="4">{{ old('message') }}</textarea>
+                        <textarea class="form-control" name="message" rows="4" data-enquiry-message>{{ old('message') }}</textarea>
                     </div>
                     <button class="btn btn-primary" type="submit" style="width:100%;">Submit Enquiry</button>
                 </form>
             </aside>
+        </div>
+    </section>
+
+    <section class="section section--alt" id="reviews">
+        <div class="container reviews-section">
+            <div class="section-head">
+                <div>
+                    <h2>Traveler reviews</h2>
+                    <p>Real feedback from guests — new reviews are moderated for quality.</p>
+                </div>
+            </div>
+            <div class="reviews-layout">
+                <div class="reviews-list">
+                    @forelse ($reviews as $review)
+                        @include('partials.review-card', ['review' => $review])
+                    @empty
+                        <p class="meta">No approved reviews yet. Be the first to share your experience.</p>
+                    @endforelse
+                </div>
+                <div class="reviews-form-panel">
+                    <h3>Write a review</h3>
+                    @include('partials.review-form', ['packageId' => $package->id])
+                </div>
+            </div>
         </div>
     </section>
 
@@ -110,3 +239,7 @@
         </section>
     @endif
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/package-detail.js') }}" defer></script>
+@endpush

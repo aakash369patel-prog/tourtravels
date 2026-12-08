@@ -53,7 +53,11 @@ class CategoryController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:120',
             'slug' => 'nullable|string|max:120|unique:categories,slug,'.($category?->id ?? 'NULL'),
+            'meta_title' => 'nullable|string|max:160',
+            'meta_description' => 'nullable|string|max:500',
             'description' => 'nullable|string',
+            'guide_title' => 'nullable|string|max:160',
+            'guide_content' => 'nullable|string',
             'image' => 'nullable|image|max:2048',
             'is_active' => 'nullable|boolean',
             'sort_order' => 'nullable|integer|min:0',

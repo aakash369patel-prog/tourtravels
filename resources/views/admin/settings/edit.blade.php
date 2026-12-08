@@ -13,7 +13,12 @@
             @foreach ($settings as $key => $value)
                 <div>
                     <label>{{ str_replace('_', ' ', ucfirst($key)) }}</label>
-                    <input class="form-control" style="width:100%;" name="settings[{{ $key }}]" value="{{ $value }}">
+                    @if ($key === 'booking_notify_email')
+                        <input class="form-control" style="width:100%;" name="settings[{{ $key }}]" value="{{ $value }}" placeholder="sales@yourcompany.com, manager@yourcompany.com">
+                        <p style="margin:0.35rem 0 0;font-size:0.85rem;color:#64748b;">Comma-separated inboxes for new tour &amp; train enquiry emails. Leave empty to use <code>BOOKING_NOTIFY_ADMIN_EMAILS</code> in .env or the admin user email.</p>
+                    @else
+                        <input class="form-control" style="width:100%;" name="settings[{{ $key }}]" value="{{ $value }}">
+                    @endif
                 </div>
             @endforeach
         </div>

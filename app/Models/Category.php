@@ -10,7 +10,11 @@ class Category extends Model
     protected $fillable = [
         'name',
         'slug',
+        'meta_title',
+        'meta_description',
         'description',
+        'guide_title',
+        'guide_content',
         'image',
         'is_active',
         'sort_order',
@@ -26,5 +30,15 @@ class Category extends Model
     public function tourPackages(): HasMany
     {
         return $this->hasMany(TourPackage::class);
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    public function approvedReviews(): HasMany
+    {
+        return $this->reviews()->where('status', Review::STATUS_APPROVED);
     }
 }

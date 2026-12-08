@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Banner;
 use App\Models\Category;
 use App\Models\SiteSetting;
+use App\Models\Review;
 use App\Models\TourPackage;
+use App\Support\SeoMeta;
 
 class HomeController extends Controller
 {
@@ -15,6 +17,7 @@ class HomeController extends Controller
         $categories = Category::query()->where('is_active', true)->orderBy('sort_order')->get();
         $featured = TourPackage::query()
             ->with('category')
+            ->withPublicReviewStats()
             ->where('is_active', true)
             ->where('is_featured', true)
             ->orderBy('sort_order')
@@ -22,10 +25,20 @@ class HomeController extends Controller
             ->get();
 
         $sections = [
-            'honeymoon' => TourPackage::query()->with('category')->where('section_tag', 'honeymoon')->where('is_active', true)->orderBy('sort_order')->limit(6)->get(),
-            'family' => TourPackage::query()->with('category')->where('section_tag', 'family')->where('is_active', true)->orderBy('sort_order')->limit(6)->get(),
-            'popular' => TourPackage::query()->with('category')->where('is_active', true)->orderByDesc('discount_percent')->limit(8)->get(),
+            'honeymoon' => TourPackage::query()->with('category')->withPublicReviewStats()->where('section_tag', 'honeymoon')->where('is_active', true)->orderBy('sort_order')->limit(6)->get(),
+            'family' => TourPackage::query()->with('category')->withPublicReviewStats()->where('section_tag', 'family')->where('is_active', true)->orderBy('sort_order')->limit(6)->get(),
+            'popular' => TourPackage::query()->with('category')->withPublicReviewStats()->where('is_active', true)->orderByDesc('discount_percent')->limit(8)->get(),
         ];
+
+        $tourTrainPackages = TourPackage::query()
+            ->with('category')
+            ->withPublicReviewStats()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->get()
+            ->filter(fn (TourPackage $package) => $package->hasTrainCombo())
+            ->take(6)
+            ->values();
 
         $settings = [
             'tagline' => SiteSetting::getValue('tagline', "India's growing travel booking platform"),
@@ -34,6 +47,16 @@ class HomeController extends Controller
             'address_manali' => SiteSetting::getValue('address_manali', 'Himalayan Shopping Arcade, Manali'),
         ];
 
-        return view('home', compact('banners', 'categories', 'featured', 'sections', 'settings'));
+        $testimonials = Review::query()
+            ->approved()
+            ->with('tourPackage')
+            ->orderByDesc('is_featured')
+            ->latest()
+            ->limit(6)
+            ->get();
+
+        $seo = SeoMeta::forHome();
+
+        return view('home', compact('banners', 'categories', 'featured', 'sections', 'settings', 'tourTrainPackages', 'testimonials', 'seo'));
     }
 }

@@ -1,0 +1,33 @@
+<?php
+
+namespace App\Mail;
+
+use App\Models\BookingInquiry;
+use Illuminate\Bus\Queueable;
+use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Content;
+use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Queue\SerializesModels;
+
+class BookingInquiryReceivedAdmin extends Mailable
+{
+    use Queueable, SerializesModels;
+
+    public function __construct(public BookingInquiry $inquiry) {}
+
+    public function envelope(): Envelope
+    {
+        $type = $this->inquiry->inquiry_type === 'train' ? 'Train' : 'Tour';
+
+        return new Envelope(
+            subject: "New {$type} enquiry #{$this->inquiry->id} — {$this->inquiry->name}",
+        );
+    }
+
+    public function content(): Content
+    {
+        return new Content(
+            view: 'emails.booking-inquiry-admin',
+        );
+    }
+}

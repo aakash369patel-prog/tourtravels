@@ -108,6 +108,45 @@
         </section>
     @endif
 
+    @if ($testimonials->isNotEmpty())
+        <section class="section">
+            <div class="container">
+                <div class="section-head reveal">
+                    <div>
+                        <p class="section-label">Trusted travelers</p>
+                        <h2>Reviews &amp; testimonials</h2>
+                        <p>What guests say about their trips with us</p>
+                    </div>
+                </div>
+                <div class="reviews-grid reveal-stagger">
+                    @foreach ($testimonials as $review)
+                        @include('partials.review-card', ['review' => $review, 'showPackage' => true])
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    @if ($tourTrainPackages->isNotEmpty())
+        <section class="section section--alt">
+            <div class="container">
+                <div class="section-head reveal">
+                    <div>
+                        <p class="section-label">Rail + road</p>
+                        <h2>Tour + train combos</h2>
+                        <p>Book your holiday and jump to train search with stations already filled in.</p>
+                    </div>
+                    <a href="{{ route('trains.index') }}" class="link-arrow">Train booking</a>
+                </div>
+                <div class="package-grid reveal-stagger">
+                    @foreach ($tourTrainPackages as $package)
+                        @include('partials.package-card', ['package' => $package])
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
     <section class="section">
         <div class="container">
             <div class="features-grid reveal-stagger">
