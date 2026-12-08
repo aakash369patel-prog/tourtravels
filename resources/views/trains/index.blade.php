@@ -16,6 +16,16 @@
             @if (! $apiConfigured)
                 <div class="alert alert-warning">Add <code>QRAIL_API_KEY</code> in your <code>.env</code> file to enable train search.</div>
             @endif
+            @if ($linkedPackage && $trainCombo)
+                <div class="tour-train-combo tour-train-combo--inline reveal is-visible">
+                    <div class="tour-train-combo-body">
+                        <p class="tour-train-combo-kicker">Combo booking</p>
+                        <h2 style="margin:0;font-size:1.15rem;">Train for: {{ $linkedPackage->title }}</h2>
+                        <p class="meta" style="margin:0.35rem 0 0;">{{ $trainCombo['title'] }} — choose a journey date below, then search.</p>
+                        <a href="{{ route('packages.show', $linkedPackage->slug) }}" class="link-arrow" style="margin-top:0.5rem;display:inline-block;">Back to tour package</a>
+                    </div>
+                </div>
+            @endif
             <div class="train-search-card reveal is-visible">
                 @include('partials.train-search-form', [
                     'search' => $search,

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\TourImageUrls;
+use App\Support\TourTrainCombo;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -25,6 +26,7 @@ class TourPackage extends Model
         'itinerary_days',
         'child_price_percent',
         'price_addons',
+        'train_combo',
         'duration_nights',
         'duration_days',
         'departure_city',
@@ -50,6 +52,7 @@ class TourPackage extends Model
             'gallery' => 'array',
             'itinerary_days' => 'array',
             'price_addons' => 'array',
+            'train_combo' => 'array',
             'child_price_percent' => 'integer',
             'price_original' => 'decimal:2',
             'price_discounted' => 'decimal:2',
@@ -127,5 +130,18 @@ class TourPackage extends Model
     public function usesPerCouplePricing(): bool
     {
         return str_contains(strtolower((string) $this->price_unit), 'couple');
+    }
+
+    public function hasTrainCombo(): bool
+    {
+        return TourTrainCombo::forPackage($this) !== null;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function trainComboDetails(): ?array
+    {
+        return TourTrainCombo::forPackage($this);
     }
 }

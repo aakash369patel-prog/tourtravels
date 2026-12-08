@@ -47,6 +47,10 @@
                     @endif
                 </div>
 
+                @if ($trainCombo ?? null)
+                    @include('partials.tour-train-combo', ['trainCombo' => $trainCombo, 'package' => $package])
+                @endif
+
                 @if (! empty($package->destinations))
                     <h3 class="detail-section-title">Destinations</h3>
                     <ul class="detail-list">
@@ -115,7 +119,7 @@
                 @endif
             </article>
 
-            <aside class="booking-panel">
+            <aside class="booking-panel" id="package-enquiry">
                 <div
                     class="price-calculator"
                     data-package-calculator

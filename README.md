@@ -76,10 +76,74 @@ Manage categories, tour packages, booking inquiries, and site settings (phone, a
 ## Public features
 
 - Homepage with destinations, featured deals, honeymoon & family sections
-- Package listing with search/filter (category, section)
-- Package detail page with enquiry form
+- Package listing with advanced filters (budget, nights, departure, discount, customizable, active offers) and sort options
+- Package detail page with gallery, day-wise itinerary, map, exclusions, live price estimate, and tour+train combo links
+- Train search deep-links from packages with stations pre-filled (`config/tour_train_hubs.php`)
 - All package content loaded dynamically from MySQL
 
 ## Default admin credentials
 
 Change the admin password after first login in production.
+
+## Booking enquiry notifications (email & WhatsApp)
+
+When a visitor submits a **tour** or **train** enquiry, the app sends:
+
+- **Admin email** — new lead details + link to `/admin/inquiries`
+- **Customer email** — thank-you message with reference number and office phone
+
+### Configure email
+
+1. In `.env`, set your mail driver (Gmail SMTP example):
+
+   ```env
+   MAIL_MAILER=smtp
+   MAIL_HOST=smtp.gmail.com
+   MAIL_PORT=587
+   MAIL_SCHEME=tls
+   MAIL_USERNAME=your@gmail.com
+   MAIL_PASSWORD=your-google-app-password
+   MAIL_FROM_ADDRESS=noreply@yourdomain.com
+   MAIL_FROM_NAME="${APP_NAME}"
+   ```
+
+2. Set who receives admin alerts:
+
+   ```env
+   BOOKING_NOTIFY_ADMIN_EMAILS=sales@yourcompany.com,manager@yourcompany.com
+   ```
+
+   Or use **Admin → Site Settings → Booking notify email** (comma-separated).
+
+3. For local testing without SMTP, keep `MAIL_MAILER=log` and read `storage/logs/laravel.log`.
+
+4. Send a test:
+
+   ```bash
+   php artisan bookings:test-notifications --email=you@example.com
+   php artisan bookings:test-notifications --type=train --email=you@example.com
+   ```
+
+### Optional WhatsApp (Twilio or Meta)
+
+```env
+WHATSAPP_NOTIFY_ENABLED=true
+WHATSAPP_DRIVER=twilio
+WHATSAPP_ADMIN_PHONE=+917876468424
+TWILIO_ACCOUNT_SID=...
+TWILIO_AUTH_TOKEN=...
+TWILIO_WHATSAPP_FROM=whatsapp:+14155238886
+```
+
+Set `WHATSAPP_NOTIFY_CUSTOMER=true` to also send a short confirmation to the guest’s phone (requires an approved WhatsApp business sender).
+
+## Richer package pages (admin)
+
+After migrating, seed sample gallery/itinerary/add-on content:
+
+```bash
+php artisan migrate
+php artisan db:seed --class=RichPackageContentSeeder
+```
+
+In **Admin → Packages**, you can edit day-wise itinerary (`Day 1|Title|Details`), exclusions, hotel category, best season, map query, gallery uploads, and optional price add-ons for the calculator on the public package page.

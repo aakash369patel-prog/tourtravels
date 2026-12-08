@@ -921,6 +921,62 @@ img {
     margin-top: 1.25rem;
 }
 
+.tour-train-combo {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    padding: 1rem 1.1rem;
+    margin: 1rem 0;
+    border-radius: 0.85rem;
+    border: 1px solid #99f6e4;
+    background: linear-gradient(135deg, #f0fdfa, #ecfeff);
+}
+
+.tour-train-combo--inline {
+    margin-bottom: 1rem;
+}
+
+.tour-train-combo-icon {
+    font-size: 1.75rem;
+    line-height: 1;
+}
+
+.tour-train-combo-kicker {
+    margin: 0;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #0f766e;
+}
+
+.tour-train-combo h3 {
+    margin: 0.25rem 0 0.35rem;
+    font-size: 1.05rem;
+}
+
+.tour-train-combo-note {
+    margin: 0.5rem 0 0;
+    font-size: 0.9rem;
+    color: #334155;
+}
+
+.tour-train-combo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.badge-combo {
+    left: 0.65rem;
+    right: auto;
+    bottom: 0.65rem;
+    top: auto;
+    background: #0369a1;
+    color: #fff;
+}
+
 .filters input,
 .filters select,
 .filters-panel .form-control,

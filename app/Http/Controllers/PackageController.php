@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\TourPackage;
 use App\Support\TourPackageListingQuery;
+use App\Support\TourTrainCombo;
 use Illuminate\Http\Request;
 
 class PackageController extends Controller
@@ -41,6 +42,8 @@ class PackageController extends Controller
             ->limit(4)
             ->get();
 
-        return view('packages.show', compact('package', 'related'));
+        $trainCombo = TourTrainCombo::forPackage($package);
+
+        return view('packages.show', compact('package', 'related', 'trainCombo'));
     }
 }

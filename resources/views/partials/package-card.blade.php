@@ -9,6 +9,9 @@
         @if ($package->discount_percent > 0)
             <span class="badge">{{ $package->discount_percent }}% OFF</span>
         @endif
+        @if ($package->hasTrainCombo())
+            <span class="badge badge-combo">Train + Tour</span>
+        @endif
         @if ($package->is_customizable)
             <span class="badge" style="left:auto;right:0.65rem;background:#10b981;color:#fff;">Customizable</span>
         @endif

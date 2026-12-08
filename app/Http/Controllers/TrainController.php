@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\IrctcApiException;
+use App\Models\TourPackage;
+use App\Support\TourTrainCombo;
 use App\Services\IndianRailwayStationDirectory;
 use App\Services\IrctcRapidApiService;
 use App\Services\QrailApiService;
@@ -21,6 +23,21 @@ class TrainController extends Controller
     public function index(Request $request): View
     {
         $search = $this->validatedSearch($request, required: false);
+
+        $linkedPackage = null;
+        $trainCombo = null;
+        if ($request->filled('package')) {
+            $linkedPackage = TourPackage::query()
+                ->where('slug', $request->string('package')->toString())
+                ->where('is_active', true)
+                ->first();
+            if ($linkedPackage) {
+                $trainCombo = TourTrainCombo::forPackage($linkedPackage);
+                if ($trainCombo !== null) {
+                    $search = $this->mergeComboIntoSearch($search, $trainCombo);
+                }
+            }
+        }
 
         $trains = [];
         $apiError = null;
@@ -55,6 +72,8 @@ class TrainController extends Controller
             'quotas' => $this->qrail->quotaOptions(),
             'classOptions' => $this->qrail->commonTravelClasses(),
             'apiConfigured' => $this->qrail->isConfigured(),
+            'linkedPackage' => $linkedPackage,
+            'trainCombo' => $trainCombo,
         ]);
     }
 
@@ -202,6 +221,22 @@ class TrainController extends Controller
         return $search['from_code'] !== ''
             && $search['to_code'] !== ''
             && $search['journey_date'] !== '';
+    }
+
+    /**
+     * @param  array<string, string>  $search
+     * @param  array<string, mixed>  $combo
+     * @return array<string, string>
+     */
+    private function mergeComboIntoSearch(array $search, array $combo): array
+    {
+        foreach (['from_code', 'to_code', 'from_label', 'to_label', 'train_class'] as $key) {
+            if ($search[$key] === '' && ! empty($combo[$key])) {
+                $search[$key] = (string) $combo[$key];
+            }
+        }
+
+        return $search;
     }
 
     /**

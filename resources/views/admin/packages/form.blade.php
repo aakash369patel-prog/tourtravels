@@ -2,6 +2,10 @@
 
 @php
     use App\Support\TourPackageContentParser;
+    $storedCombo = old('train_combo_enabled') !== null
+        ? old('train_combo_enabled')
+        : (bool) ($package->train_combo['enabled'] ?? false);
+    $combo = $package->train_combo ?? [];
     $destinationsText = old('destinations_text');
     if ($destinationsText === null && ! empty($package->destinations)) {
         $destinationsText = collect($package->destinations)->map(function ($d) {
@@ -125,6 +129,20 @@
         <div class="form-group">
             <label>Child price (% of adult — ages 5–11)</label>
             <input class="form-control" style="width:120px;" type="number" min="0" max="100" name="child_price_percent" value="{{ old('child_price_percent', $package->child_price_percent ?? 70) }}">
+        </div>
+        <div style="background:#f8fafc;border:1px solid var(--border);padding:1rem;border-radius:0.75rem;display:grid;gap:0.65rem;">
+            <h2 style="margin:0;font-size:1rem;">Tour + train combo</h2>
+            <p style="margin:0;font-size:0.85rem;color:#64748b;">Links this package to train search with stations pre-filled. Leave disabled to use automatic suggestions from departure city + first destination (<code>config/tour_train_hubs.php</code>).</p>
+            <label><input type="checkbox" name="train_combo_enabled" value="1" @checked($storedCombo)> Custom train combo (override auto)</label>
+            <input class="form-control" name="train_combo_title" value="{{ old('train_combo_title', $combo['title'] ?? '') }}" placeholder="Headline e.g. Delhi to Chandigarh by train">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+                <input class="form-control" name="train_combo_from_code" value="{{ old('train_combo_from_code', $combo['from_code'] ?? '') }}" placeholder="From code (NDLS)">
+                <input class="form-control" name="train_combo_to_code" value="{{ old('train_combo_to_code', $combo['to_code'] ?? '') }}" placeholder="To code (CDG)">
+                <input class="form-control" name="train_combo_from_label" value="{{ old('train_combo_from_label', $combo['from_label'] ?? '') }}" placeholder="From label">
+                <input class="form-control" name="train_combo_to_label" value="{{ old('train_combo_to_label', $combo['to_label'] ?? '') }}" placeholder="To label">
+            </div>
+            <input class="form-control" style="max-width:120px;" name="train_combo_class" value="{{ old('train_combo_class', $combo['train_class'] ?? '') }}" placeholder="Class (3A)">
+            <textarea class="form-control" name="train_combo_transfer_note" rows="2" placeholder="Road transfer note shown on package page">{{ old('train_combo_transfer_note', $combo['transfer_note'] ?? '') }}</textarea>
         </div>
         <div class="form-group">
             <label>Price add-ons (one per line: <code>Label|price|per_person</code> or <code>per_booking</code>)</label>

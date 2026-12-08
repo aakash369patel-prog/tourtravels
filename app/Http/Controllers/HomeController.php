@@ -27,6 +27,15 @@ class HomeController extends Controller
             'popular' => TourPackage::query()->with('category')->where('is_active', true)->orderByDesc('discount_percent')->limit(8)->get(),
         ];
 
+        $tourTrainPackages = TourPackage::query()
+            ->with('category')
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->get()
+            ->filter(fn (TourPackage $package) => $package->hasTrainCombo())
+            ->take(6)
+            ->values();
+
         $settings = [
             'tagline' => SiteSetting::getValue('tagline', "India's growing travel booking platform"),
             'tour_phone' => SiteSetting::getValue('tour_phone', '+91 7876468424'),
@@ -34,6 +43,6 @@ class HomeController extends Controller
             'address_manali' => SiteSetting::getValue('address_manali', 'Himalayan Shopping Arcade, Manali'),
         ];
 
-        return view('home', compact('banners', 'categories', 'featured', 'sections', 'settings'));
+        return view('home', compact('banners', 'categories', 'featured', 'sections', 'settings', 'tourTrainPackages'));
     }
 }
