@@ -147,3 +147,18 @@ php artisan db:seed --class=RichPackageContentSeeder
 ```
 
 In **Admin → Packages**, you can edit day-wise itinerary (`Day 1|Title|Details`), exclusions, hotel category, best season, map query, gallery uploads, and optional price add-ons for the calculator on the public package page.
+
+## SEO & marketing
+
+- Per-page meta title/description (packages & destination categories in admin)
+- Open Graph + Twitter cards and JSON-LD (`TravelAgency`, `TouristTrip`, `Offer`, destination `Article`)
+- XML sitemap: `/sitemap.xml` · robots: `/robots.txt` (blocks `/admin`)
+- Destination guides: `/destinations` and `/destinations/{category-slug}`
+
+Seed guide copy:
+
+```bash
+php artisan db:seed --class=DestinationGuideSeeder
+```
+
+Set `APP_URL` in `.env` to your live domain so canonical URLs and `robots.txt` Sitemap line are correct (update `public/robots.txt` Sitemap URL for production).

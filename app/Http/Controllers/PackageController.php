@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\TourPackage;
+use App\Support\SeoMeta;
 use App\Support\TourPackageListingQuery;
 use App\Support\TourTrainCombo;
 use Illuminate\Http\Request;
@@ -23,7 +24,13 @@ class PackageController extends Controller
         $filterBounds = TourPackageListingQuery::bounds();
         $departureCities = TourPackageListingQuery::departureCities();
 
-        return view('packages.index', compact('packages', 'categories', 'filterBounds', 'departureCities'));
+        $categoryName = null;
+        if ($request->filled('category')) {
+            $categoryName = $categories->firstWhere('slug', $request->category)?->name;
+        }
+        $seo = SeoMeta::forPackagesIndex($categoryName);
+
+        return view('packages.index', compact('packages', 'categories', 'filterBounds', 'departureCities', 'seo'));
     }
 
     public function show(string $slug)
@@ -44,6 +51,8 @@ class PackageController extends Controller
 
         $trainCombo = TourTrainCombo::forPackage($package);
 
-        return view('packages.show', compact('package', 'related', 'trainCombo'));
+        $seo = SeoMeta::forPackage($package);
+
+        return view('packages.show', compact('package', 'related', 'trainCombo', 'seo'));
     }
 }

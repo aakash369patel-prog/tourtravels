@@ -21,6 +21,13 @@
             <label>Description</label>
             <textarea class="form-control" style="width:100%;" name="description" rows="4">{{ old('description', $category->description) }}</textarea>
         </div>
+        <div style="display:grid;gap:0.5rem;background:#f8fafc;border:1px solid var(--border);padding:0.75rem;border-radius:0.5rem;margin-bottom:0.75rem;">
+            <strong style="font-size:0.9rem;">SEO &amp; destination guide</strong>
+            <input class="form-control" name="meta_title" value="{{ old('meta_title', $category->meta_title) }}" placeholder="Meta title">
+            <textarea class="form-control" name="meta_description" rows="2" maxlength="500" placeholder="Meta description">{{ old('meta_description', $category->meta_description) }}</textarea>
+            <input class="form-control" name="guide_title" value="{{ old('guide_title', $category->guide_title) }}" placeholder="Guide headline">
+            <textarea class="form-control" name="guide_content" rows="8" placeholder="Long-form destination guide for /destinations/{slug}">{{ old('guide_content', $category->guide_content) }}</textarea>
+        </div>
         <div class="form-group" style="margin-bottom:0.75rem;">
             <label>Image</label>
             <input type="file" name="image" accept="image/*">

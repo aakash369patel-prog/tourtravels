@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', config('app.name'))</title>
+    @include('partials.seo-head', ['seo' => $seo ?? null])
     <link rel="icon" href="{{ asset('images/logo-mark.svg') }}" type="image/svg+xml">
     <link rel="apple-touch-icon" href="{{ asset('images/logo-mark.svg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,6 +23,7 @@
             <nav class="nav" id="site-nav">
                 <a href="{{ route('home') }}">Home</a>
                 <a href="{{ route('packages.index') }}">Packages</a>
+                <a href="{{ route('destinations.index') }}">Destinations</a>
                 <a href="{{ route('trains.index') }}">Train Booking</a>
                 <a href="{{ route('packages.index', ['section' => 'honeymoon']) }}">Honeymoon</a>
                 <a href="{{ route('packages.index', ['section' => 'family']) }}">Family</a>

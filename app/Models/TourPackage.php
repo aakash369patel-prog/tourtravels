@@ -14,6 +14,8 @@ class TourPackage extends Model
         'category_id',
         'title',
         'slug',
+        'meta_title',
+        'meta_description',
         'subtitle',
         'description',
         'itinerary',

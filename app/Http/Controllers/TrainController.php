@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\IrctcApiException;
 use App\Models\TourPackage;
+use App\Support\SeoMeta;
 use App\Support\TourTrainCombo;
 use App\Services\IndianRailwayStationDirectory;
 use App\Services\IrctcRapidApiService;
@@ -74,6 +75,7 @@ class TrainController extends Controller
             'apiConfigured' => $this->qrail->isConfigured(),
             'linkedPackage' => $linkedPackage,
             'trainCombo' => $trainCombo,
+            'seo' => SeoMeta::forTrains(),
         ]);
     }
 
@@ -150,6 +152,11 @@ class TrainController extends Controller
             'liveStatus' => $liveStatus,
             'apiError' => $apiError,
             'classLabels' => $this->irctc->commonTravelClasses(),
+            'seo' => SeoMeta::simple(
+                "Train {$trainNo} — availability & fares | ".config('app.name'),
+                "Live seat availability, fare, and schedule for train {$trainNo}.",
+                url()->current(),
+            ),
         ]);
     }
 
@@ -172,6 +179,11 @@ class TrainController extends Controller
             'result' => $result,
             'apiError' => $apiError,
             'apiConfigured' => $this->irctc->isConfigured(),
+            'seo' => SeoMeta::simple(
+                'PNR Status Check | '.config('app.name'),
+                'Check Indian Railways PNR status for your booking — boarding, coach, and berth details.',
+                route('trains.pnr'),
+            ),
         ]);
     }
 

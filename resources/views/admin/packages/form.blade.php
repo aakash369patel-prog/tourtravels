@@ -42,6 +42,11 @@
             <label>Slug (optional)</label>
             <input class="form-control" style="width:100%;" name="slug" value="{{ old('slug', $package->slug) }}">
         </div>
+        <div style="display:grid;gap:0.5rem;background:#f8fafc;border:1px solid var(--border);padding:0.75rem;border-radius:0.5rem;">
+            <strong style="font-size:0.9rem;">SEO</strong>
+            <input class="form-control" style="width:100%;" name="meta_title" value="{{ old('meta_title', $package->meta_title) }}" placeholder="Meta title (optional)">
+            <textarea class="form-control" style="width:100%;" name="meta_description" rows="2" maxlength="500" placeholder="Meta description up to 500 characters">{{ old('meta_description', $package->meta_description) }}</textarea>
+        </div>
         <div class="form-group">
             <label>Subtitle</label>
             <input class="form-control" style="width:100%;" name="subtitle" value="{{ old('subtitle', $package->subtitle) }}">

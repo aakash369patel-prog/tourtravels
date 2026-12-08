@@ -6,6 +6,7 @@ use App\Models\Banner;
 use App\Models\Category;
 use App\Models\SiteSetting;
 use App\Models\TourPackage;
+use App\Support\SeoMeta;
 
 class HomeController extends Controller
 {
@@ -43,6 +44,8 @@ class HomeController extends Controller
             'address_manali' => SiteSetting::getValue('address_manali', 'Himalayan Shopping Arcade, Manali'),
         ];
 
-        return view('home', compact('banners', 'categories', 'featured', 'sections', 'settings', 'tourTrainPackages'));
+        $seo = SeoMeta::forHome();
+
+        return view('home', compact('banners', 'categories', 'featured', 'sections', 'settings', 'tourTrainPackages', 'seo'));
     }
 }

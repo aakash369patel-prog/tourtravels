@@ -66,6 +66,8 @@ class TourPackageController extends Controller
             'category_id' => 'required|exists:categories,id',
             'title' => 'required|string|max:200',
             'slug' => 'nullable|string|max:200|unique:tour_packages,slug,'.($package?->id ?? 'NULL'),
+            'meta_title' => 'nullable|string|max:160',
+            'meta_description' => 'nullable|string|max:500',
             'subtitle' => 'nullable|string|max:255',
             'description' => 'nullable|string',
             'itinerary' => 'nullable|string',

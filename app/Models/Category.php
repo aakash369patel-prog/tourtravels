@@ -10,7 +10,11 @@ class Category extends Model
     protected $fillable = [
         'name',
         'slug',
+        'meta_title',
+        'meta_description',
         'description',
+        'guide_title',
+        'guide_content',
         'image',
         'is_active',
         'sort_order',
