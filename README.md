@@ -174,3 +174,28 @@ Sample reviews:
 ```bash
 php artisan db:seed --class=ReviewSeeder
 ```
+
+## Online advance payment (optional, Razorpay)
+
+**Customer login required** (`/register`, `/login`). Staff use `/admin/login` separately.
+
+1. Enable in `.env`:
+
+   ```env
+   PAYMENTS_ENABLED=true
+   RAZORPAY_KEY_ID=rzp_test_...
+   RAZORPAY_KEY_SECRET=...
+   ```
+
+   Or **Admin → Site Settings → Payments enabled**.
+
+2. On package pages, logged-in customers see **Pay advance with Razorpay** (uses the price calculator: adults, children, add-ons).
+
+3. After payment:
+   - Auto **receipt** (package line items, advance, balance) emailed to customer
+   - **Admin email** notification (same inboxes as booking enquiries)
+   - Receipt view: `/account/receipts/{receiptNumber}`
+
+4. **Admin → Payments** lists all transactions.
+
+PayU is configured in `config/payments.php` for future use; only Razorpay is implemented today.

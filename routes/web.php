@@ -6,7 +6,11 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\SiteSettingController;
 use App\Http\Controllers\Admin\TourPackageController;
+use App\Http\Controllers\Admin\PackagePaymentAdminController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\Customer\AccountController;
+use App\Http\Controllers\Customer\AuthController as CustomerAuthController;
+use App\Http\Controllers\Customer\PackagePaymentController;
 use App\Http\Controllers\DestinationController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
@@ -26,6 +30,22 @@ Route::get('/packages', [PackageController::class, 'index'])->name('packages.ind
 Route::get('/packages/{slug}', [PackageController::class, 'show'])->name('packages.show');
 Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.store');
 Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');
+
+Route::middleware('guest.customer')->group(function () {
+    Route::get('/login', [CustomerAuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [CustomerAuthController::class, 'login'])->name('login.submit');
+    Route::get('/register', [CustomerAuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [CustomerAuthController::class, 'register'])->name('register.submit');
+});
+
+Route::post('/logout', [CustomerAuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+Route::prefix('account')->middleware(['auth', 'customer'])->name('account.')->group(function () {
+    Route::get('/', [AccountController::class, 'dashboard'])->name('dashboard');
+    Route::get('/receipts/{receiptNumber}', [AccountController::class, 'showReceipt'])->name('receipt');
+    Route::post('/packages/{package}/pay-advance/order', [PackagePaymentController::class, 'createOrder'])->name('payments.order');
+    Route::post('/payments/verify', [PackagePaymentController::class, 'verify'])->name('payments.verify');
+});
 
 Route::get('/trains', [TrainController::class, 'index'])->name('trains.index');
 Route::get('/trains/pnr', [TrainController::class, 'pnr'])->name('trains.pnr');
@@ -48,5 +68,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
         Route::patch('reviews/{review}', [AdminReviewController::class, 'update'])->name('reviews.update');
         Route::delete('reviews/{review}', [AdminReviewController::class, 'destroy'])->name('reviews.destroy');
+        Route::get('payments', [PackagePaymentAdminController::class, 'index'])->name('payments.index');
     });
 });

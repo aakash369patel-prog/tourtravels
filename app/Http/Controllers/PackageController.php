@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\TourPackage;
+use App\Support\PaymentSettings;
 use App\Support\SeoMeta;
 use App\Support\TourPackageListingQuery;
 use App\Support\TourTrainCombo;
@@ -57,6 +58,19 @@ class PackageController extends Controller
 
         $seo = SeoMeta::forPackage($package);
 
-        return view('packages.show', compact('package', 'related', 'trainCombo', 'seo', 'reviews', 'reviewAverage', 'reviewCount'));
+        $paymentsEnabled = PaymentSettings::isOperational();
+        $customerCanPay = $paymentsEnabled && auth()->check() && ! auth()->user()->is_admin;
+
+        return view('packages.show', compact(
+            'package',
+            'related',
+            'trainCombo',
+            'seo',
+            'reviews',
+            'reviewAverage',
+            'reviewCount',
+            'paymentsEnabled',
+            'customerCanPay',
+        ));
     }
 }

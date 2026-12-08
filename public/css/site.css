@@ -1223,6 +1223,14 @@ img {
     overflow: hidden;
 }
 
+.payment-advance-box {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-radius: 0.75rem;
+    padding: 0.85rem;
+    margin-bottom: 1.25rem;
+}
+
 @media (max-width: 860px) {
     .review-form .form-row--2 {
         grid-template-columns: 1fr;

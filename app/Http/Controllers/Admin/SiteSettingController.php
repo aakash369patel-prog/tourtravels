@@ -20,6 +20,7 @@ class SiteSettingController extends Controller
             'address_manali',
             'address_dharamshala',
             'booking_notify_email',
+            'payments_enabled',
         ];
 
         $settings = [];

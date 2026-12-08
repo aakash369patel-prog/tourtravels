@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     @include('partials.seo-head', ['seo' => $seo ?? null])
     <link rel="icon" href="{{ asset('images/logo-mark.svg') }}" type="image/svg+xml">
     <link rel="apple-touch-icon" href="{{ asset('images/logo-mark.svg') }}">
@@ -27,6 +28,13 @@
                 <a href="{{ route('trains.index') }}">Train Booking</a>
                 <a href="{{ route('packages.index', ['section' => 'honeymoon']) }}">Honeymoon</a>
                 <a href="{{ route('packages.index', ['section' => 'family']) }}">Family</a>
+                @auth
+                    @if (! auth()->user()->is_admin)
+                        <a href="{{ route('account.dashboard') }}">My account</a>
+                    @endif
+                @else
+                    <a href="{{ route('login') }}">Login</a>
+                @endauth
                 <a href="tel:{{ preg_replace('/\D/', '', $contactPhone ?? '+917876468424') }}" class="btn btn-primary">Call Now</a>
             </nav>
         </div>

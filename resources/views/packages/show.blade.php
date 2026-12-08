@@ -131,10 +131,13 @@
                 <div
                     class="price-calculator"
                     data-package-calculator
+                    data-package-id="{{ $package->id }}"
                     data-adult-price="{{ (float) $package->price_discounted }}"
                     data-child-percent="{{ (int) ($package->child_price_percent ?? 70) }}"
                     data-per-couple="{{ $package->usesPerCouplePricing() ? '1' : '0' }}"
                     data-price-unit="{{ e($package->price_unit) }}"
+                    data-fixed-advance="{{ $package->book_advance_amount ? (float) $package->book_advance_amount : '' }}"
+                    data-advance-percent="{{ (int) config('payments.advance_fallback_percent', 30) }}"
                 >
                     <h2 style="margin-top:0;">Price estimate</h2>
                     <p class="meta" style="margin-bottom:0.75rem;">Indicative total — final quote may vary after customization.</p>
@@ -154,7 +157,7 @@
                             <div class="addon-list">
                                 @foreach ($addons as $addon)
                                     <label class="addon-item">
-                                        <input type="checkbox" data-addon data-addon-label="{{ $addon['label'] }}" data-addon-price="{{ $addon['price'] }}" data-addon-billing="{{ $addon['billing'] }}">
+                                        <input type="checkbox" data-addon data-addon-slug="{{ $addon['slug'] }}" data-addon-label="{{ $addon['label'] }}" data-addon-price="{{ $addon['price'] }}" data-addon-billing="{{ $addon['billing'] }}">
                                         <span>{{ $addon['label'] }} <em>(+ ₹{{ number_format($addon['price'], 0) }} {{ str_replace('_', ' ', $addon['billing']) }})</em></span>
                                     </label>
                                 @endforeach
@@ -165,6 +168,24 @@
                     <p class="meta calc-breakdown" data-calc-breakdown></p>
                 </div>
 
+                @if ($paymentsEnabled ?? false)
+                    <h2>Pay advance online</h2>
+                    @if ($customerCanPay ?? false)
+                        <p class="meta">Logged in as {{ auth()->user()->name }}. Advance uses your price estimate above; receipt is emailed after payment.</p>
+                        <div
+                            class="payment-advance-box"
+                            data-package-payment
+                            data-order-url="{{ route('account.payments.order', $package) }}"
+                            data-verify-url="{{ route('account.payments.verify') }}"
+                        >
+                            <p class="meta">Advance due: <strong data-calc-advance>—</strong></p>
+                            <button type="button" class="btn btn-primary" style="width:100%;" data-pay-advance-btn disabled>Pay advance with Razorpay</button>
+                        </div>
+                    @else
+                        <p class="meta"><a href="{{ route('login', ['redirect' => url()->current()]) }}">Login</a> or <a href="{{ route('register') }}">register</a> to pay package advance online.</p>
+                    @endif
+                @endif
+
                 <h2>Book / Enquire</h2>
                 <form method="post" action="{{ route('bookings.store') }}" data-enquiry-form>
                     @csrf
@@ -172,17 +193,17 @@
                     <input type="hidden" name="tour_package_id" value="{{ $package->id }}">
                     <div class="form-group">
                         <label>Name</label>
-                        <input class="form-control" type="text" name="name" value="{{ old('name') }}" required>
+                        <input class="form-control" type="text" name="name" value="{{ old('name', auth()->user()?->name) }}" required>
                         @error('name') <div class="meta" style="color:#b91c1c;">{{ $message }}</div> @enderror
                     </div>
                     <div class="form-group">
                         <label>Email</label>
-                        <input class="form-control" type="email" name="email" value="{{ old('email') }}" required>
+                        <input class="form-control" type="email" name="email" value="{{ old('email', auth()->user()?->email) }}" required>
                         @error('email') <div class="meta" style="color:#b91c1c;">{{ $message }}</div> @enderror
                     </div>
                     <div class="form-group">
                         <label>Phone</label>
-                        <input class="form-control" type="text" name="phone" value="{{ old('phone') }}" required>
+                        <input class="form-control" type="text" name="phone" value="{{ old('phone', auth()->user()?->phone) }}" required>
                         @error('phone') <div class="meta" style="color:#b91c1c;">{{ $message }}</div> @enderror
                     </div>
                     <div class="form-group">
@@ -242,4 +263,8 @@
 
 @push('scripts')
     <script src="{{ asset('js/package-detail.js') }}" defer></script>
+    @if (($customerCanPay ?? false))
+        <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+        <script src="{{ asset('js/package-payment.js') }}" defer></script>
+    @endif
 @endpush
