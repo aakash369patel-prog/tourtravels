@@ -13,7 +13,7 @@ class AuthController extends Controller
 {
     public function showLogin(Request $request)
     {
-        if (auth()->check() && ! auth()->user()->is_admin) {
+        if (auth()->check() && auth()->user()->isCustomer()) {
             return redirect()->route('account.dashboard');
         }
 
@@ -35,6 +35,10 @@ class AuthController extends Controller
             return back()->withErrors(['email' => 'Use the admin login for staff accounts.'])->onlyInput('email');
         }
 
+        if ($user?->is_agent) {
+            return back()->withErrors(['email' => 'Use the agent portal login for B2B accounts.'])->onlyInput('email');
+        }
+
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             return back()->withErrors(['email' => 'Invalid credentials.'])->onlyInput('email');
         }
@@ -48,7 +52,7 @@ class AuthController extends Controller
 
     public function showRegister()
     {
-        if (auth()->check() && ! auth()->user()->is_admin) {
+        if (auth()->check() && auth()->user()->isCustomer()) {
             return redirect()->route('account.dashboard');
         }
 
@@ -74,6 +78,7 @@ class AuthController extends Controller
             'phone' => $validated['phone'] ?? null,
             'password' => $validated['password'],
             'is_admin' => false,
+            'is_agent' => false,
         ]);
 
         Auth::login($user);

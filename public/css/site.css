@@ -2146,6 +2146,49 @@ img {
     color: var(--primary, #0d9488);
 }
 
+.agent-sidebar {
+    background: linear-gradient(180deg, #0f172a 0%, #134e4a 100%);
+}
+
+.agent-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 0.65rem;
+}
+
+.agent-stat-card {
+    background: #fff;
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 0.65rem;
+    padding: 0.75rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.agent-stat-card span {
+    font-size: 0.78rem;
+    color: #64748b;
+}
+
+.agent-stat-card strong {
+    font-size: 1.15rem;
+}
+
+.bulk-line-row {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)) auto;
+    gap: 0.45rem;
+    margin-bottom: 0.45rem;
+    align-items: center;
+}
+
+@media (max-width: 768px) {
+    .bulk-line-row {
+        grid-template-columns: 1fr;
+    }
+}
+
 .badge-flash {
     left: auto !important;
     right: 0.65rem;

@@ -98,6 +98,7 @@ class TourPackageController extends Controller
             'price_original' => 'required|numeric|min:0',
             'price_discounted' => 'required|numeric|min:0',
             'discount_percent' => 'nullable|integer|min:0|max:100',
+            'b2b_extra_discount_percent' => 'nullable|integer|min:0|max:50',
             'price_unit' => 'required|string|max:50',
             'book_advance_amount' => 'nullable|numeric|min:0',
             'is_customizable' => 'nullable|boolean',
@@ -115,6 +116,9 @@ class TourPackageController extends Controller
         $data['is_active'] = $request->boolean('is_active', true);
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
         $data['discount_percent'] = (int) ($data['discount_percent'] ?? 0);
+        $data['b2b_extra_discount_percent'] = $request->filled('b2b_extra_discount_percent')
+            ? (int) $request->input('b2b_extra_discount_percent')
+            : null;
 
         $data['destinations'] = collect(preg_split('/\r\n|\r|\n/', $data['destinations_text'] ?? ''))
             ->map(fn ($line) => trim($line))

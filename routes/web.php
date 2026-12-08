@@ -22,7 +22,15 @@ use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TrainController;
+use App\Http\Controllers\Agent\AuthController as AgentAuthController;
+use App\Http\Controllers\Agent\BulkEnquiryController;
+use App\Http\Controllers\Agent\DashboardController as AgentDashboardController;
+use App\Http\Controllers\Agent\PackageController as AgentPackageController;
+use App\Http\Controllers\Admin\AgentController as AdminAgentController;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
+
+Route::bind('agent', fn (string $value) => User::query()->where('is_agent', true)->findOrFail($value));
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
@@ -55,6 +63,20 @@ Route::prefix('account')->middleware(['auth', 'customer', 'customer.accounts'])-
     Route::post('/payments/verify', [PackagePaymentController::class, 'verify'])->name('payments.verify');
 });
 
+Route::prefix('agent')->middleware('agent.portal')->name('agent.')->group(function () {
+    Route::middleware('guest.agent')->group(function () {
+        Route::get('/login', [AgentAuthController::class, 'showLogin'])->name('login');
+        Route::post('/login', [AgentAuthController::class, 'login'])->name('login.submit');
+    });
+    Route::post('/logout', [AgentAuthController::class, 'logout'])->middleware(['auth', 'agent'])->name('logout');
+    Route::middleware(['auth', 'agent'])->group(function () {
+        Route::get('/', [AgentDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/packages', [AgentPackageController::class, 'index'])->name('packages.index');
+        Route::get('/bulk-enquiry', [BulkEnquiryController::class, 'create'])->name('bulk.create');
+        Route::post('/bulk-enquiry', [BulkEnquiryController::class, 'store'])->name('bulk.store');
+    });
+});
+
 Route::get('/trains', [TrainController::class, 'index'])->name('trains.index');
 Route::get('/trains/pnr', [TrainController::class, 'pnr'])->name('trains.pnr');
 Route::get('/trains/{trainNo}', [TrainController::class, 'show'])->name('trains.show');
@@ -78,5 +100,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('reviews/{review}', [AdminReviewController::class, 'destroy'])->name('reviews.destroy');
         Route::get('payments', [PackagePaymentAdminController::class, 'index'])->name('payments.index');
         Route::resource('coupons', AdminCouponController::class)->except(['show']);
+        Route::resource('agents', AdminAgentController::class)->except(['show']);
     });
 });

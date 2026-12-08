@@ -175,6 +175,30 @@ Sample reviews:
 php artisan db:seed --class=ReviewSeeder
 ```
 
+## B2B agent portal
+
+Separate login for **local travel agents** at `/agent/login` (not customer or admin).
+
+- **Net rates** — extra B2B % off public price per package (`b2b_extra_discount_percent` on packages) or per-agent **net unit overrides** in Admin → B2B Agents
+- **Commission** — estimated as % of net booking value (per-agent or site default)
+- **Bulk enquiry** — one client, multiple package lines; each line notifies admin and appears on the agent dashboard with batch ref
+
+Admin: **B2B Agents** to create accounts (agency, code, commission, optional net overrides).
+
+```env
+AGENT_PORTAL_ENABLED=true
+AGENT_DEFAULT_NET_DISCOUNT_PERCENT=8
+AGENT_DEFAULT_COMMISSION_PERCENT=10
+```
+
+Demo agent (after seed):
+
+```bash
+php artisan db:seed --class=AgentSeeder
+```
+
+Email: `agent@tours.local` · Password: `password`
+
 ## Coupons & seasonal offers
 
 - **Admin → Coupons** — percent or fixed discounts, min order, usage limits, date range, flash-sale flag

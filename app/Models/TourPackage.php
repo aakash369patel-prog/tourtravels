@@ -38,6 +38,7 @@ class TourPackage extends Model
         'price_original',
         'price_discounted',
         'discount_percent',
+        'b2b_extra_discount_percent',
         'price_unit',
         'book_advance_amount',
         'is_customizable',
@@ -76,6 +77,11 @@ class TourPackage extends Model
     public function bookingInquiries(): HasMany
     {
         return $this->hasMany(BookingInquiry::class);
+    }
+
+    public function agentPackageRates(): HasMany
+    {
+        return $this->hasMany(AgentPackageRate::class);
     }
 
     public function wishlistedByUsers(): BelongsToMany

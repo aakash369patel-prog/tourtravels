@@ -9,7 +9,7 @@ class CustomerInquiryLinker
 {
     public function linkForUser(User $user): int
     {
-        if ($user->is_admin) {
+        if ($user->is_admin || $user->is_agent) {
             return 0;
         }
 

@@ -26,6 +26,11 @@ class User extends Authenticatable
         'phone',
         'password',
         'is_admin',
+        'is_agent',
+        'agent_is_active',
+        'agency_name',
+        'agent_code',
+        'commission_percent',
     ];
 
     /**
@@ -49,7 +54,25 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_admin' => 'boolean',
+            'is_agent' => 'boolean',
+            'agent_is_active' => 'boolean',
+            'commission_percent' => 'decimal:2',
         ];
+    }
+
+    public function isCustomer(): bool
+    {
+        return ! $this->is_admin && ! $this->is_agent;
+    }
+
+    public function agentPackageRates(): HasMany
+    {
+        return $this->hasMany(AgentPackageRate::class);
+    }
+
+    public function agentInquiries(): HasMany
+    {
+        return $this->hasMany(BookingInquiry::class, 'agent_id');
     }
 
     public function bookingInquiries(): HasMany

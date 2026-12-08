@@ -9,7 +9,17 @@
         $adminUrl = url('/admin/inquiries');
         $typeLabel = $inquiry->inquiry_type === 'train' ? 'Train booking request' : 'Tour package enquiry';
     @endphp
-    <p style="margin:0 0 16px;">You have a new <strong>{{ $typeLabel }}</strong> (reference <strong>#{{ $inquiry->id }}</strong>).</p>
+    <p style="margin:0 0 16px;">You have a new <strong>{{ $typeLabel }}</strong> (reference <strong>#{{ $inquiry->id }}</strong>).
+        @if ($inquiry->channel === 'agent')
+            <br><strong style="color:#0d9488;">Submitted via B2B agent portal</strong>
+            @if ($inquiry->agent)
+                — {{ $inquiry->agent->agency_name }} ({{ $inquiry->agent->agent_code }})
+            @endif
+            @if ($inquiry->estimated_net_total)
+                <br>Est. retail ₹{{ number_format((float) $inquiry->estimated_retail_total, 0) }} · net ₹{{ number_format((float) $inquiry->estimated_net_total, 0) }} · agent commission ₹{{ number_format((float) $inquiry->estimated_commission, 0) }}
+            @endif
+        @endif
+    </p>
 
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e5e8ec;border-radius:8px;font-size:14px;">
         <tr><td style="padding:10px 14px;border-bottom:1px solid #e5e8ec;background:#f8fafc;width:140px;"><strong>Guest</strong></td><td style="padding:10px 14px;border-bottom:1px solid #e5e8ec;">{{ $inquiry->name }}</td></tr>

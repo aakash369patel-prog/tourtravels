@@ -16,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'customer' => \App\Http\Middleware\EnsureCustomer::class,
             'guest.customer' => \App\Http\Middleware\RedirectIfAdminAuth::class,
             'customer.accounts' => \App\Http\Middleware\EnsureCustomerAccountsEnabled::class,
+            'agent.portal' => \App\Http\Middleware\EnsureAgentPortalEnabled::class,
+            'agent' => \App\Http\Middleware\EnsureAgent::class,
+            'guest.agent' => \App\Http\Middleware\RedirectIfAgentGuest::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -22,13 +22,13 @@ class PackagePriceCalculator
      *   line_items: list<array{label: string, qty: int, unit: float, total: float}>,
      * }
      */
-    public static function calculate(TourPackage $package, int $adults, int $children, array $addonSlugs = [], ?Coupon $coupon = null): array
+    public static function calculate(TourPackage $package, int $adults, int $children, array $addonSlugs = [], ?Coupon $coupon = null, ?float $overrideAdultUnitPrice = null): array
     {
         $adults = max(1, min(20, $adults));
         $children = max(0, min(20, $children));
         $travelers = $adults + $children;
 
-        $adultPrice = (float) $package->price_discounted;
+        $adultPrice = $overrideAdultUnitPrice ?? (float) $package->price_discounted;
         $childPrice = round($adultPrice * ((int) ($package->child_price_percent ?? 70) / 100));
         $lines = [];
         $base = 0.0;

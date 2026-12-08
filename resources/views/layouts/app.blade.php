@@ -78,6 +78,9 @@
         </div>
         <div class="container footer-bottom">
             &copy; {{ date('Y') }} {{ config('app.name') }}. All rights reserved.
+            @if (\App\Support\AgentPortalSettings::enabled())
+                · <a href="{{ route('agent.login') }}" style="color:inherit;">Agent / B2B login</a>
+            @endif
         </div>
     </footer>
     <script src="{{ asset('js/site.js') }}" defer></script>

@@ -19,7 +19,12 @@
         <tbody>
             @foreach ($inquiries as $inquiry)
                 <tr>
-                    <td>{{ $inquiry->inquiry_type === 'train' ? 'Train' : 'Tour' }}</td>
+                    <td>
+                        {{ $inquiry->inquiry_type === 'train' ? 'Train' : 'Tour' }}
+                        @if ($inquiry->channel === 'agent')
+                            <br><span class="meta" style="color:#0d9488;">B2B agent</span>
+                        @endif
+                    </td>
                     <td>{{ $inquiry->name }}</td>
                     <td>
                         @if ($inquiry->inquiry_type === 'train')

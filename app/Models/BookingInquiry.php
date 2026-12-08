@@ -11,6 +11,9 @@ class BookingInquiry extends Model
         'user_id',
         'tour_package_id',
         'inquiry_type',
+        'channel',
+        'agent_batch_id',
+        'agent_id',
         'name',
         'email',
         'phone',
@@ -22,6 +25,9 @@ class BookingInquiry extends Model
         'message',
         'coupon_code',
         'coupon_discount',
+        'estimated_retail_total',
+        'estimated_net_total',
+        'estimated_commission',
         'status',
     ];
 
@@ -30,7 +36,15 @@ class BookingInquiry extends Model
         return [
             'travel_date' => 'date',
             'coupon_discount' => 'decimal:2',
+            'estimated_retail_total' => 'decimal:2',
+            'estimated_net_total' => 'decimal:2',
+            'estimated_commission' => 'decimal:2',
         ];
+    }
+
+    public function agent(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'agent_id');
     }
 
     public function tourPackage(): BelongsTo
