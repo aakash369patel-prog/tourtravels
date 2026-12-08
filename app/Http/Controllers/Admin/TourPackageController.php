@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\TourPackage;
 use App\Support\TourPackageContentParser;
+use App\Support\TourPackageListingQuery;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -29,6 +30,7 @@ class TourPackageController extends Controller
     public function store(Request $request)
     {
         TourPackage::query()->create($this->validated($request));
+        TourPackageListingQuery::forgetCachedOptions();
 
         return redirect()->route('admin.packages.index')->with('success', 'Package created.');
     }
@@ -44,6 +46,7 @@ class TourPackageController extends Controller
     public function update(Request $request, TourPackage $package)
     {
         $package->update($this->validated($request, $package));
+        TourPackageListingQuery::forgetCachedOptions();
 
         return redirect()->route('admin.packages.index')->with('success', 'Package updated.');
     }
@@ -51,6 +54,7 @@ class TourPackageController extends Controller
     public function destroy(TourPackage $package)
     {
         $package->delete();
+        TourPackageListingQuery::forgetCachedOptions();
 
         return redirect()->route('admin.packages.index')->with('success', 'Package deleted.');
     }

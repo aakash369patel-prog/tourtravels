@@ -4,34 +4,25 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\TourPackage;
+use App\Support\TourPackageListingQuery;
 use Illuminate\Http\Request;
 
 class PackageController extends Controller
 {
     public function index(Request $request)
     {
-        $query = TourPackage::query()->with('category')->where('is_active', true);
+        $listing = new TourPackageListingQuery($request);
 
-        if ($request->filled('category')) {
-            $query->whereHas('category', fn ($q) => $q->where('slug', $request->category));
-        }
+        $query = $listing->baseQuery();
+        $query = $listing->apply($query);
+        $query = $listing->applySort($query);
 
-        if ($request->filled('section')) {
-            $query->where('section_tag', $request->section);
-        }
-
-        if ($request->filled('q')) {
-            $search = $request->q;
-            $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', "%{$search}%")
-                    ->orWhere('departure_city', 'like', "%{$search}%");
-            });
-        }
-
-        $packages = $query->orderBy('sort_order')->paginate(12)->withQueryString();
+        $packages = $query->paginate(12)->withQueryString();
         $categories = Category::query()->where('is_active', true)->orderBy('sort_order')->get();
+        $filterBounds = TourPackageListingQuery::bounds();
+        $departureCities = TourPackageListingQuery::departureCities();
 
-        return view('packages.index', compact('packages', 'categories'));
+        return view('packages.index', compact('packages', 'categories', 'filterBounds', 'departureCities'));
     }
 
     public function show(string $slug)
