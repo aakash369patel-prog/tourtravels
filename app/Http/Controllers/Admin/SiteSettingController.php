@@ -19,6 +19,7 @@ class SiteSettingController extends Controller
             'business_hours',
             'address_manali',
             'address_dharamshala',
+            'booking_notify_email',
         ];
 
         $settings = [];

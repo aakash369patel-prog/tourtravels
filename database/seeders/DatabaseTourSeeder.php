@@ -32,6 +32,7 @@ class DatabaseTourSeeder extends Seeder
             'business_hours' => '10 AM - 07 PM',
             'address_manali' => 'Himalayan Shopping Arcade opposite Nagar Parishad, Manali',
             'address_dharamshala' => 'Depot Bazzar, Dharamshala',
+            'booking_notify_email' => 'admin@tours.local',
         ];
 
         foreach ($settings as $key => $value) {

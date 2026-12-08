@@ -4,10 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\BookingInquiry;
 use App\Models\TourPackage;
+use App\Services\BookingInquiryNotificationService;
 use Illuminate\Http\Request;
 
 class BookingController extends Controller
 {
+    public function __construct(
+        private readonly BookingInquiryNotificationService $notifications,
+    ) {}
+
     public function store(Request $request)
     {
         $type = $request->input('inquiry_type', 'tour') === 'train' ? 'train' : 'tour';
@@ -38,7 +43,8 @@ class BookingController extends Controller
             $validated['tour_package_id'] = null;
         }
 
-        BookingInquiry::query()->create($validated);
+        $inquiry = BookingInquiry::query()->create($validated);
+        $this->notifications->send($inquiry);
 
         $redirect = $validated['tour_package_id']
             ? TourPackage::query()->find($validated['tour_package_id'])?->slug
