@@ -20,17 +20,29 @@
             @foreach ($inquiries as $inquiry)
                 <tr>
                     <td>
-                        {{ $inquiry->inquiry_type === 'train' ? 'Train' : 'Tour' }}
+                        @if ($inquiry->inquiry_type === 'transfer')
+                            Transfer
+                        @elseif ($inquiry->inquiry_type === 'train')
+                            Train
+                        @else
+                            Tour
+                        @endif
                         @if ($inquiry->channel === 'agent')
                             <br><span class="meta" style="color:#0d9488;">B2B agent</span>
                         @endif
                     </td>
                     <td>{{ $inquiry->name }}</td>
                     <td>
-                        @if ($inquiry->inquiry_type === 'train')
+                        @if ($inquiry->inquiry_type === 'train' || $inquiry->inquiry_type === 'transfer')
                             {{ $inquiry->from_station }} → {{ $inquiry->to_station }}
-                            @if ($inquiry->train_class)
+                            @if ($inquiry->inquiry_type === 'train' && $inquiry->train_class)
                                 <br><span class="meta">{{ $inquiry->train_class }}</span>
+                            @endif
+                            @if ($inquiry->inquiry_type === 'transfer')
+                                <br><span class="meta">@if ($inquiry->vehicle_type){{ \App\Support\TransferSettings::vehicleLabel($inquiry->vehicle_type) }}
+                                    · {{ $inquiry->transfer_trip_type === 'round_trip' ? 'Round trip' : 'One way' }}
+                                    @if ($inquiry->quoted_fare) · ₹{{ number_format((float) $inquiry->quoted_fare, 0) }} @endif
+                                @endif</span>
                             @endif
                         @else
                             {{ $inquiry->tourPackage?->title ?? '-' }}

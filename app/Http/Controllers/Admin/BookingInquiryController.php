@@ -10,7 +10,7 @@ class BookingInquiryController extends Controller
 {
     public function index()
     {
-        $inquiries = BookingInquiry::query()->with('tourPackage')->latest()->paginate(25);
+        $inquiries = BookingInquiry::query()->with(['tourPackage', 'transferRoute'])->latest()->paginate(25);
 
         return view('admin.inquiries.index', compact('inquiries'));
     }

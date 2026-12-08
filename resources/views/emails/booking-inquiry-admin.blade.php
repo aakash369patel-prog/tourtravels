@@ -1,13 +1,17 @@
 @extends('emails.layout')
 
 @section('heading')
-    New {{ $inquiry->inquiry_type === 'train' ? 'train' : 'tour' }} enquiry
+    New @if ($inquiry->inquiry_type === 'transfer') transfer/cab @elseif ($inquiry->inquiry_type === 'train') train @else tour @endif enquiry
 @endsection
 
 @section('content')
     @php
         $adminUrl = url('/admin/inquiries');
-        $typeLabel = $inquiry->inquiry_type === 'train' ? 'Train booking request' : 'Tour package enquiry';
+        $typeLabel = match ($inquiry->inquiry_type) {
+            'transfer' => 'Cab / tempo transfer request',
+            'train' => 'Train booking request',
+            default => 'Tour package enquiry',
+        };
     @endphp
     <p style="margin:0 0 16px;">You have a new <strong>{{ $typeLabel }}</strong> (reference <strong>#{{ $inquiry->id }}</strong>).
         @if ($inquiry->channel === 'agent')
@@ -31,6 +35,13 @@
         @endif
         @if ($inquiry->tourPackage)
             <tr><td style="padding:10px 14px;border-bottom:1px solid #e5e8ec;background:#f8fafc;"><strong>Package</strong></td><td style="padding:10px 14px;border-bottom:1px solid #e5e8ec;">{{ $inquiry->tourPackage->title }}</td></tr>
+        @endif
+        @if ($inquiry->inquiry_type === 'transfer')
+            <tr><td style="padding:10px 14px;border-bottom:1px solid #e5e8ec;background:#f8fafc;"><strong>Route</strong></td><td style="padding:10px 14px;border-bottom:1px solid #e5e8ec;">{{ $inquiry->from_station }} → {{ $inquiry->to_station }}</td></tr>
+            <tr><td style="padding:10px 14px;border-bottom:1px solid #e5e8ec;background:#f8fafc;"><strong>Vehicle</strong></td><td style="padding:10px 14px;border-bottom:1px solid #e5e8ec;">{{ \App\Support\TransferSettings::vehicleLabel($inquiry->vehicle_type ?? '') }} · {{ $inquiry->transfer_trip_type === 'round_trip' ? 'Round trip' : 'One way' }}</td></tr>
+            @if ($inquiry->quoted_fare)
+                <tr><td style="padding:10px 14px;border-bottom:1px solid #e5e8ec;background:#f8fafc;"><strong>Quoted fare</strong></td><td style="padding:10px 14px;border-bottom:1px solid #e5e8ec;">₹{{ number_format((float) $inquiry->quoted_fare, 0) }}</td></tr>
+            @endif
         @endif
         @if ($inquiry->inquiry_type === 'train')
             <tr><td style="padding:10px 14px;border-bottom:1px solid #e5e8ec;background:#f8fafc;"><strong>Route</strong></td><td style="padding:10px 14px;border-bottom:1px solid #e5e8ec;">{{ $inquiry->from_station }} → {{ $inquiry->to_station }}</td></tr>

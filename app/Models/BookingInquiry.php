@@ -10,6 +10,7 @@ class BookingInquiry extends Model
     protected $fillable = [
         'user_id',
         'tour_package_id',
+        'transfer_route_id',
         'inquiry_type',
         'channel',
         'agent_batch_id',
@@ -21,6 +22,9 @@ class BookingInquiry extends Model
         'from_station',
         'to_station',
         'train_class',
+        'vehicle_type',
+        'transfer_trip_type',
+        'quoted_fare',
         'travelers_count',
         'message',
         'coupon_code',
@@ -39,7 +43,13 @@ class BookingInquiry extends Model
             'estimated_retail_total' => 'decimal:2',
             'estimated_net_total' => 'decimal:2',
             'estimated_commission' => 'decimal:2',
+            'quoted_fare' => 'decimal:2',
         ];
+    }
+
+    public function transferRoute(): BelongsTo
+    {
+        return $this->belongsTo(TransferRoute::class);
     }
 
     public function agent(): BelongsTo

@@ -175,6 +175,23 @@ Sample reviews:
 php artisan db:seed --class=ReviewSeeder
 ```
 
+## Cab / tempo / airport transfers
+
+- Public page **`/transfers`** — pick route, Sedan / Innova / Tempo, one-way or round-trip **instant quote**, then enquiry form
+- Enquiries use `inquiry_type=transfer` with vehicle, trip type, and quoted fare (re-validated server-side)
+- **Admin → Transfers** — manage routes and per-vehicle fares
+- Ideal for hill-station legs (Chandigarh/Delhi/Pathankot ↔ Manali, Dharamshala, Shimla)
+
+```env
+TRANSFERS_ENABLED=true
+```
+
+Sample routes:
+
+```bash
+php artisan db:seed --class=TransferRouteSeeder
+```
+
 ## B2B agent portal
 
 Separate login for **local travel agents** at `/agent/login` (not customer or admin).

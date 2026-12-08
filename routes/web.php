@@ -22,6 +22,8 @@ use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TrainController;
+use App\Http\Controllers\TransferController;
+use App\Http\Controllers\Admin\TransferRouteController;
 use App\Http\Controllers\Agent\AuthController as AgentAuthController;
 use App\Http\Controllers\Agent\BulkEnquiryController;
 use App\Http\Controllers\Agent\DashboardController as AgentDashboardController;
@@ -77,6 +79,11 @@ Route::prefix('agent')->middleware('agent.portal')->name('agent.')->group(functi
     });
 });
 
+Route::middleware('transfers')->group(function () {
+    Route::get('/transfers', [TransferController::class, 'index'])->name('transfers.index');
+    Route::post('/transfers/quote', [TransferController::class, 'quote'])->name('transfers.quote');
+});
+
 Route::get('/trains', [TrainController::class, 'index'])->name('trains.index');
 Route::get('/trains/pnr', [TrainController::class, 'pnr'])->name('trains.pnr');
 Route::get('/trains/{trainNo}', [TrainController::class, 'show'])->name('trains.show');
@@ -101,5 +108,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('payments', [PackagePaymentAdminController::class, 'index'])->name('payments.index');
         Route::resource('coupons', AdminCouponController::class)->except(['show']);
         Route::resource('agents', AdminAgentController::class)->except(['show']);
+        Route::resource('transfers', TransferRouteController::class)->except(['show'])->parameters(['transfers' => 'transfer']);
     });
 });

@@ -26,6 +26,9 @@
                 <a href="{{ route('packages.index') }}">Packages</a>
                 <a href="{{ route('destinations.index') }}">Destinations</a>
                 <a href="{{ route('trains.index') }}">Train Booking</a>
+                @if (\App\Support\TransferSettings::enabled())
+                    <a href="{{ route('transfers.index') }}">Transfers</a>
+                @endif
                 <a href="{{ route('packages.index', ['section' => 'honeymoon']) }}">Honeymoon</a>
                 <a href="{{ route('packages.index', ['section' => 'family']) }}">Family</a>
                 @php

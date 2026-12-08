@@ -20,6 +20,13 @@
                             <option value="0" @selected($value === '0')>Disabled</option>
                         </select>
                         <p style="margin:0.35rem 0 0;font-size:0.85rem;color:#64748b;">Customer login required. Needs Razorpay keys when enabled.</p>
+                    @elseif ($key === 'transfers_enabled')
+                        <select class="form-control" style="width:100%;max-width:240px;" name="settings[{{ $key }}]">
+                            <option value="" @selected($value === '' || $value === null)>Use .env default</option>
+                            <option value="1" @selected($value === '1')>Enabled</option>
+                            <option value="0" @selected($value === '0')>Disabled</option>
+                        </select>
+                        <p style="margin:0.35rem 0 0;font-size:0.85rem;color:#64748b;">Cab/tempo/airport transfers at <code>/transfers</code>. Manage routes under Admin → Transfers.</p>
                     @elseif ($key === 'agent_portal_enabled')
                         <select class="form-control" style="width:100%;max-width:240px;" name="settings[{{ $key }}]">
                             <option value="" @selected($value === '' || $value === null)>Use .env default</option>

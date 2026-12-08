@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'agent.portal' => \App\Http\Middleware\EnsureAgentPortalEnabled::class,
             'agent' => \App\Http\Middleware\EnsureAgent::class,
             'guest.agent' => \App\Http\Middleware\RedirectIfAgentGuest::class,
+            'transfers' => \App\Http\Middleware\EnsureTransfersEnabled::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
