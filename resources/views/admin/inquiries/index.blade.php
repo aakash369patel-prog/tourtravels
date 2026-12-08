@@ -31,7 +31,12 @@
                             {{ $inquiry->tourPackage?->title ?? '-' }}
                         @endif
                     </td>
-                    <td>{{ $inquiry->email }}<br>{{ $inquiry->phone }}</td>
+                    <td>
+                        {{ $inquiry->email }}<br>{{ $inquiry->phone }}
+                        @if ($inquiry->coupon_code)
+                            <br><span class="meta">Promo: {{ $inquiry->coupon_code }}@if ($inquiry->coupon_discount) (−₹{{ number_format((float) $inquiry->coupon_discount, 0) }})@endif</span>
+                        @endif
+                    </td>
                     <td>{{ $inquiry->travel_date?->format('d M Y') ?? '-' }}</td>
                     <td>{{ $inquiry->status }}</td>
                     <td>

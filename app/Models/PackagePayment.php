@@ -16,6 +16,10 @@ class PackagePayment extends Model
     protected $fillable = [
         'user_id',
         'tour_package_id',
+        'coupon_id',
+        'coupon_code',
+        'coupon_discount',
+        'subtotal_before_coupon',
         'receipt_number',
         'status',
         'estimated_total',
@@ -34,6 +38,8 @@ class PackagePayment extends Model
     protected function casts(): array
     {
         return [
+            'coupon_discount' => 'decimal:2',
+            'subtotal_before_coupon' => 'decimal:2',
             'estimated_total' => 'decimal:2',
             'advance_amount' => 'decimal:2',
             'balance_due' => 'decimal:2',
@@ -50,5 +56,10 @@ class PackagePayment extends Model
     public function tourPackage(): BelongsTo
     {
         return $this->belongsTo(TourPackage::class);
+    }
+
+    public function coupon(): BelongsTo
+    {
+        return $this->belongsTo(Coupon::class);
     }
 }

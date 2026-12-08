@@ -9,6 +9,9 @@
         @if ($package->discount_percent > 0)
             <span class="badge">{{ $package->discount_percent }}% OFF</span>
         @endif
+        @if ($package->valid_till && $package->valid_till->isFuture() && $package->valid_till->lte(now()->addDays(30)))
+            <span class="badge badge-flash">Limited time</span>
+        @endif
         @if ($package->hasTrainCombo())
             <span class="badge badge-combo">Train + Tour</span>
         @endif

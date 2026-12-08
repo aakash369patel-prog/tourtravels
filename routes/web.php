@@ -8,6 +8,8 @@ use App\Http\Controllers\Admin\SiteSettingController;
 use App\Http\Controllers\Admin\TourPackageController;
 use App\Http\Controllers\Admin\PackagePaymentAdminController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\CouponController;
+use App\Http\Controllers\Admin\CouponController as AdminCouponController;
 use App\Http\Controllers\Customer\AccountController;
 use App\Http\Controllers\Customer\AuthController as CustomerAuthController;
 use App\Http\Controllers\Customer\PackagePaymentController;
@@ -31,6 +33,7 @@ Route::get('/packages', [PackageController::class, 'index'])->name('packages.ind
 Route::get('/packages/{slug}', [PackageController::class, 'show'])->name('packages.show');
 Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.store');
 Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');
+Route::post('/packages/{tourPackage}/validate-coupon', [CouponController::class, 'validateForPackage'])->name('coupons.validate');
 
 Route::middleware(['customer.accounts', 'guest.customer'])->group(function () {
     Route::get('/login', [CustomerAuthController::class, 'showLogin'])->name('login');
@@ -74,5 +77,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::patch('reviews/{review}', [AdminReviewController::class, 'update'])->name('reviews.update');
         Route::delete('reviews/{review}', [AdminReviewController::class, 'destroy'])->name('reviews.destroy');
         Route::get('payments', [PackagePaymentAdminController::class, 'index'])->name('payments.index');
+        Route::resource('coupons', AdminCouponController::class)->except(['show']);
     });
 });

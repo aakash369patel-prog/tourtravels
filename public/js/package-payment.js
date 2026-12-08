@@ -14,57 +14,24 @@
     var csrf = document.querySelector('meta[name="csrf-token"]');
 
     function getCalculation() {
-        var adultPrice = parseFloat(calcRoot.getAttribute('data-adult-price') || '0', 10);
-        var childPercent = parseFloat(calcRoot.getAttribute('data-child-percent') || '70', 10);
-        var perCouple = calcRoot.getAttribute('data-per-couple') === '1';
-        var adults = parseInt(calcRoot.querySelector('[data-calc-adults]').value, 10) || 1;
-        var children = parseInt(calcRoot.querySelector('[data-calc-children]').value, 10) || 0;
-        var travelers = adults + children;
-        var childPrice = Math.round(adultPrice * (childPercent / 100));
-        var base = 0;
-
-        if (perCouple) {
-            base = adultPrice * Math.max(1, Math.ceil(adults / 2)) + childPrice * children;
-        } else {
-            base = adultPrice * adults + childPrice * children;
+        if (window.PackageQuote && typeof window.PackageQuote.getCalculation === 'function') {
+            return window.PackageQuote.getCalculation();
         }
 
-        var addons = [];
-        calcRoot.querySelectorAll('[data-addon]:checked').forEach(function (el) {
-            var price = parseFloat(el.getAttribute('data-addon-price') || '0', 10);
-            var billing = el.getAttribute('data-addon-billing') || 'per_person';
-            var slug = el.getAttribute('data-addon-slug');
-            if (slug) {
-                addons.push(slug);
-            }
-            base += billing === 'per_booking' ? price : price * travelers;
-        });
-
-        var estimated = Math.round(base);
-        var advance = parseFloat(calcRoot.getAttribute('data-fixed-advance') || '0', 10);
-        if (!advance || advance <= 0) {
-            var pct = parseFloat(calcRoot.getAttribute('data-advance-percent') || '30', 10);
-            advance = Math.max(100, Math.round(estimated * (pct / 100)));
-        }
-        advance = Math.min(advance, estimated);
-
-        return { adults: adults, children: children, addons: addons, estimated: estimated, advance: advance };
+        return { adults: 1, children: 0, addons: [], coupon_code: null, estimated: 0, advance: 0 };
     }
 
     function refreshAdvance() {
         var calc = getCalculation();
         if (advanceEl) {
-            advanceEl.textContent = '₹' + calc.advance.toLocaleString('en-IN') + ' (est. total ₹' + calc.estimated.toLocaleString('en-IN') + ')';
+            advanceEl.textContent = '₹' + Math.round(calc.advance).toLocaleString('en-IN') + ' (est. total ₹' + Math.round(calc.estimated).toLocaleString('en-IN') + ')';
         }
         if (payBtn) {
             payBtn.disabled = calc.advance < 1;
         }
     }
 
-    calcRoot.querySelectorAll('input').forEach(function (input) {
-        input.addEventListener('input', refreshAdvance);
-        input.addEventListener('change', refreshAdvance);
-    });
+    document.addEventListener('package-quote-updated', refreshAdvance);
     refreshAdvance();
 
     if (!payBtn) {
@@ -75,6 +42,15 @@
         var calc = getCalculation();
         payBtn.disabled = true;
 
+        var payload = {
+            adults: calc.adults,
+            children: calc.children,
+            addons: calc.addons,
+        };
+        if (calc.coupon_code) {
+            payload.coupon_code = calc.coupon_code;
+        }
+
         fetch(orderUrl, {
             method: 'POST',
             headers: {
@@ -83,11 +59,7 @@
                 'X-CSRF-TOKEN': csrf ? csrf.getAttribute('content') : '',
                 'X-Requested-With': 'XMLHttpRequest',
             },
-            body: JSON.stringify({
-                adults: calc.adults,
-                children: calc.children,
-                addons: calc.addons,
-            }),
+            body: JSON.stringify(payload),
             credentials: 'same-origin',
         })
             .then(function (res) {

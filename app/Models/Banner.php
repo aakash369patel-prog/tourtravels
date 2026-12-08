@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Banner extends Model
 {
@@ -12,6 +13,7 @@ class Banner extends Model
         'badge_text',
         'image',
         'link_url',
+        'coupon_id',
         'is_active',
         'sort_order',
     ];
@@ -21,5 +23,10 @@ class Banner extends Model
         return [
             'is_active' => 'boolean',
         ];
+    }
+
+    public function coupon(): BelongsTo
+    {
+        return $this->belongsTo(Coupon::class);
     }
 }

@@ -20,6 +20,8 @@ class BookingInquiry extends Model
         'train_class',
         'travelers_count',
         'message',
+        'coupon_code',
+        'coupon_discount',
         'status',
     ];
 
@@ -27,6 +29,7 @@ class BookingInquiry extends Model
     {
         return [
             'travel_date' => 'date',
+            'coupon_discount' => 'decimal:2',
         ];
     }
 

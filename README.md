@@ -175,6 +175,26 @@ Sample reviews:
 php artisan db:seed --class=ReviewSeeder
 ```
 
+## Coupons & seasonal offers
+
+- **Admin → Coupons** — percent or fixed discounts, min order, usage limits, date range, flash-sale flag
+- Package pages: **Promo code** field on the price estimate; applies to enquiries and Razorpay advance (re-validated server-side)
+- Homepage **flash offers** section and hero countdown when a banner is linked to a coupon (**Admin → Site Settings → banner → Linked promo**)
+- Package cards show **Limited time** when `valid_till` is within 30 days; package detail shows a countdown
+- Deep link: `/packages/{slug}?coupon=JPTRIP10`
+
+```env
+COUPONS_ENABLED=true
+```
+
+Or **Admin → Site Settings → Coupons enabled**.
+
+Sample promos:
+
+```bash
+php artisan db:seed --class=CouponSeeder
+```
+
 ## Customer accounts (optional login)
 
 Booking and train enquiry forms work **without** login. When enabled, customers can register at `/register` or sign in at `/login` to:

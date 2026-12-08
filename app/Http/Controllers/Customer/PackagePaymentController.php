@@ -27,6 +27,7 @@ class PackagePaymentController extends Controller
             'children' => 'nullable|integer|min:0|max:20',
             'addons' => 'nullable|array',
             'addons.*' => 'string|max:80',
+            'coupon_code' => 'nullable|string|max:40',
         ]);
 
         $addonSlugs = $validated['addons'] ?? [];
@@ -40,7 +41,10 @@ class PackagePaymentController extends Controller
                 (int) $validated['adults'],
                 (int) ($validated['children'] ?? 0),
                 $addonSlugs,
+                $validated['coupon_code'] ?? null,
             );
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
         } catch (\Throwable $e) {
             report($e);
 

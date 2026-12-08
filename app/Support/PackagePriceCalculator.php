@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Coupon;
 use App\Models\TourPackage;
 
 class PackagePriceCalculator
@@ -15,10 +16,13 @@ class PackagePriceCalculator
      *   estimated_total: float,
      *   advance_amount: float,
      *   balance_due: float,
+     *   subtotal_before_coupon: float,
+     *   coupon_code: ?string,
+     *   coupon_discount: float,
      *   line_items: list<array{label: string, qty: int, unit: float, total: float}>,
      * }
      */
-    public static function calculate(TourPackage $package, int $adults, int $children, array $addonSlugs = []): array
+    public static function calculate(TourPackage $package, int $adults, int $children, array $addonSlugs = [], ?Coupon $coupon = null): array
     {
         $adults = max(1, min(20, $adults));
         $children = max(0, min(20, $children));
@@ -83,7 +87,24 @@ class PackagePriceCalculator
             ];
         }
 
-        $estimatedTotal = round($base + $addonTotal, 2);
+        $subtotal = round($base + $addonTotal, 2);
+        $couponDiscount = 0.0;
+        $couponCode = null;
+
+        if ($coupon && $coupon->isCurrentlyValid() && $coupon->appliesToPackage($package)) {
+            $couponDiscount = $coupon->computeDiscount($subtotal);
+            if ($couponDiscount > 0) {
+                $couponCode = $coupon->code;
+                $lines[] = [
+                    'label' => 'Promo '.$coupon->code,
+                    'qty' => 1,
+                    'unit' => -$couponDiscount,
+                    'total' => -$couponDiscount,
+                ];
+            }
+        }
+
+        $estimatedTotal = max(0, round($subtotal - $couponDiscount, 2));
         $advance = self::resolveAdvanceAmount($package, $estimatedTotal);
         $balance = max(0, round($estimatedTotal - $advance, 2));
 
@@ -91,6 +112,9 @@ class PackagePriceCalculator
             'adults' => $adults,
             'children' => $children,
             'travelers' => $travelers,
+            'subtotal_before_coupon' => $subtotal,
+            'coupon_code' => $couponCode,
+            'coupon_discount' => $couponDiscount,
             'estimated_total' => $estimatedTotal,
             'advance_amount' => $advance,
             'balance_due' => $balance,

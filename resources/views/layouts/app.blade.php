@@ -81,6 +81,7 @@
         </div>
     </footer>
     <script src="{{ asset('js/site.js') }}" defer></script>
+    <script src="{{ asset('js/offer-countdown.js') }}" defer></script>
     <script src="{{ asset('js/train-booking.js') }}" defer></script>
     @stack('scripts')
 </body>

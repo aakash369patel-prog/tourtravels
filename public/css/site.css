@@ -2091,6 +2091,68 @@ img {
     }
 }
 
+.coupon-apply-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.35rem;
+}
+
+.coupon-apply-row .form-control {
+    flex: 1;
+}
+
+.coupon-apply-box {
+    margin: 0.75rem 0 0.5rem;
+}
+
+.offer-countdown {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #b45309;
+    margin: 0.35rem 0;
+}
+
+.offer-countdown__timer {
+    font-variant-numeric: tabular-nums;
+    background: #fffbeb;
+    padding: 0.15rem 0.45rem;
+    border-radius: 0.35rem;
+}
+
+.flash-offer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1rem;
+}
+
+.flash-offer-card {
+    background: #fff;
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 0.75rem;
+    padding: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.flash-offer-code {
+    display: inline-block;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--primary, #0d9488);
+}
+
+.badge-flash {
+    left: auto !important;
+    right: 0.65rem;
+    top: 2.4rem;
+    background: #f59e0b;
+}
+
 .package-title-row {
     display: flex;
     align-items: flex-start;

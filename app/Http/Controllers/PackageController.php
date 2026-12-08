@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\TourPackage;
+use App\Support\CouponSettings;
 use App\Support\CustomerAccountSettings;
 use App\Support\PaymentSettings;
 use App\Support\SeoMeta;
@@ -68,6 +69,9 @@ class PackageController extends Controller
             && ! auth()->user()->is_admin
             && auth()->user()->hasWishlisted($package);
 
+        $couponsEnabled = CouponSettings::enabled();
+        $prefillCouponCode = $couponsEnabled ? request()->query('coupon', '') : '';
+
         return view('packages.show', compact(
             'package',
             'related',
@@ -80,6 +84,8 @@ class PackageController extends Controller
             'customerCanPay',
             'customerAccountsEnabled',
             'inWishlist',
+            'couponsEnabled',
+            'prefillCouponCode',
         ));
     }
 }

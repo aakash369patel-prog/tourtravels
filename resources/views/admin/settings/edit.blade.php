@@ -20,6 +20,13 @@
                             <option value="0" @selected($value === '0')>Disabled</option>
                         </select>
                         <p style="margin:0.35rem 0 0;font-size:0.85rem;color:#64748b;">Customer login required. Needs Razorpay keys when enabled.</p>
+                    @elseif ($key === 'coupons_enabled')
+                        <select class="form-control" style="width:100%;max-width:240px;" name="settings[{{ $key }}]">
+                            <option value="" @selected($value === '' || $value === null)>Use .env default</option>
+                            <option value="1" @selected($value === '1')>Enabled</option>
+                            <option value="0" @selected($value === '0')>Disabled</option>
+                        </select>
+                        <p style="margin:0.35rem 0 0;font-size:0.85rem;color:#64748b;">Promo codes on package pages; manage codes under Admin → Coupons.</p>
                     @elseif ($key === 'customer_accounts_enabled')
                         <select class="form-control" style="width:100%;max-width:240px;" name="settings[{{ $key }}]">
                             <option value="" @selected($value === '' || $value === null)>Use .env default</option>
@@ -46,6 +53,13 @@
                         <input class="form-control" name="banners[{{ $banner->id }}][subtitle]" value="{{ $banner->subtitle }}" placeholder="Subtitle">
                         <input class="form-control" name="banners[{{ $banner->id }}][badge_text]" value="{{ $banner->badge_text }}" placeholder="Badge">
                         <input class="form-control" name="banners[{{ $banner->id }}][link_url]" value="{{ $banner->link_url }}" placeholder="Link URL">
+                        <label style="margin-top:0.35rem;">Linked promo (flash sale)</label>
+                        <select class="form-control" name="banners[{{ $banner->id }}][coupon_id]">
+                            <option value="">— None —</option>
+                            @foreach ($activeCoupons ?? [] as $c)
+                                <option value="{{ $c->id }}" @selected((string) $banner->coupon_id === (string) $c->id)>{{ $c->code }} — {{ $c->title }}</option>
+                            @endforeach
+                        </select>
                         <input class="form-control" type="number" name="banners[{{ $banner->id }}][sort_order]" value="{{ $banner->sort_order }}">
                         <label><input type="checkbox" name="banners[{{ $banner->id }}][is_active]" @checked($banner->is_active)> Active</label>
                         <input type="file" name="banner_images[{{ $banner->id }}]" accept="image/*">
