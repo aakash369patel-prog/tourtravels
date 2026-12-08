@@ -51,8 +51,12 @@
                     <article class="account-inquiry-row">
                         <div>
                             <strong>
-                                @if ($inquiry->inquiry_type === 'train')
+                                @if ($inquiry->inquiry_type === 'trip_wizard')
+                                    Custom trip: {{ $inquiry->from_station ?: 'Hotel plan' }}
+                                @elseif ($inquiry->inquiry_type === 'train')
                                     Train: {{ $inquiry->from_station }} → {{ $inquiry->to_station }}
+                                @elseif ($inquiry->inquiry_type === 'transfer')
+                                    Transfer: {{ $inquiry->from_station }} → {{ $inquiry->to_station }}
                                 @else
                                     {{ $inquiry->tourPackage?->title ?? 'Tour enquiry' }}
                                 @endif

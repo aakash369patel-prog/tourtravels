@@ -29,6 +29,9 @@
                 @if (\App\Support\TransferSettings::enabled())
                     <a href="{{ route('transfers.index') }}">Transfers</a>
                 @endif
+                @if (\App\Support\TripWizardSettings::enabled())
+                    <a href="{{ route('trip-wizard.index') }}">Build trip</a>
+                @endif
                 <a href="{{ route('packages.index', ['section' => 'honeymoon']) }}">Honeymoon</a>
                 <a href="{{ route('packages.index', ['section' => 'family']) }}">Family</a>
                 @php

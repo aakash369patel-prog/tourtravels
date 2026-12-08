@@ -20,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'agent' => \App\Http\Middleware\EnsureAgent::class,
             'guest.agent' => \App\Http\Middleware\RedirectIfAgentGuest::class,
             'transfers' => \App\Http\Middleware\EnsureTransfersEnabled::class,
+            'trip.wizard' => \App\Http\Middleware\EnsureTripWizardEnabled::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

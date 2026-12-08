@@ -25,6 +25,8 @@ class BookingInquiry extends Model
         'vehicle_type',
         'transfer_trip_type',
         'quoted_fare',
+        'hotel_star',
+        'wizard_itinerary',
         'travelers_count',
         'message',
         'coupon_code',
@@ -44,6 +46,7 @@ class BookingInquiry extends Model
             'estimated_net_total' => 'decimal:2',
             'estimated_commission' => 'decimal:2',
             'quoted_fare' => 'decimal:2',
+            'wizard_itinerary' => 'array',
         ];
     }
 

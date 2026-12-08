@@ -26,6 +26,7 @@ class SiteSettingController extends Controller
             'coupons_enabled',
             'agent_portal_enabled',
             'transfers_enabled',
+            'trip_wizard_enabled',
         ];
 
         $settings = [];

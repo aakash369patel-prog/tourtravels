@@ -175,6 +175,22 @@ Sample reviews:
 php artisan db:seed --class=ReviewSeeder
 ```
 
+## Build your trip (hotel wizard)
+
+- **`/build-your-trip`** — 3-step wizard: destinations + nights → hotel star (3★/4★/5★) + travelers → instant estimate → enquiry to admin
+- Pricing: per **room per night** (double occupancy) + configurable **extras %** for cabs/meals estimate
+- Enquiries: `inquiry_type=trip_wizard` with `wizard_itinerary` JSON and `quoted_fare`
+- **Admin → Trip wizard** — destination rates
+
+```env
+TRIP_WIZARD_ENABLED=true
+TRIP_WIZARD_EXTRAS_PERCENT=15
+```
+
+```bash
+php artisan db:seed --class=TripWizardDestinationSeeder
+```
+
 ## Cab / tempo / airport transfers
 
 - Public page **`/transfers`** — pick route, Sedan / Innova / Tempo, one-way or round-trip **instant quote**, then enquiry form

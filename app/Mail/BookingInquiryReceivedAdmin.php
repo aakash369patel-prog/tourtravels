@@ -17,7 +17,12 @@ class BookingInquiryReceivedAdmin extends Mailable
 
     public function envelope(): Envelope
     {
-        $type = $this->inquiry->inquiry_type === 'train' ? 'Train' : 'Tour';
+        $type = match ($this->inquiry->inquiry_type) {
+            'trip_wizard' => 'Custom trip',
+            'transfer' => 'Transfer',
+            'train' => 'Train',
+            default => 'Tour',
+        };
 
         return new Envelope(
             subject: "New {$type} enquiry #{$this->inquiry->id} — {$this->inquiry->name}",

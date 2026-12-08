@@ -1,13 +1,14 @@
 @extends('emails.layout')
 
 @section('heading')
-    New @if ($inquiry->inquiry_type === 'transfer') transfer/cab @elseif ($inquiry->inquiry_type === 'train') train @else tour @endif enquiry
+    New @if ($inquiry->inquiry_type === 'trip_wizard') custom trip @elseif ($inquiry->inquiry_type === 'transfer') transfer/cab @elseif ($inquiry->inquiry_type === 'train') train @else tour @endif enquiry
 @endsection
 
 @section('content')
     @php
         $adminUrl = url('/admin/inquiries');
         $typeLabel = match ($inquiry->inquiry_type) {
+            'trip_wizard' => 'Build-your-trip / hotel custom quote',
             'transfer' => 'Cab / tempo transfer request',
             'train' => 'Train booking request',
             default => 'Tour package enquiry',
@@ -35,6 +36,13 @@
         @endif
         @if ($inquiry->tourPackage)
             <tr><td style="padding:10px 14px;border-bottom:1px solid #e5e8ec;background:#f8fafc;"><strong>Package</strong></td><td style="padding:10px 14px;border-bottom:1px solid #e5e8ec;">{{ $inquiry->tourPackage->title }}</td></tr>
+        @endif
+        @if ($inquiry->inquiry_type === 'trip_wizard')
+            <tr><td style="padding:10px 14px;border-bottom:1px solid #e5e8ec;background:#f8fafc;"><strong>Itinerary</strong></td><td style="padding:10px 14px;border-bottom:1px solid #e5e8ec;">{{ $inquiry->from_station }}</td></tr>
+            <tr><td style="padding:10px 14px;border-bottom:1px solid #e5e8ec;background:#f8fafc;"><strong>Hotel</strong></td><td style="padding:10px 14px;border-bottom:1px solid #e5e8ec;">{{ $inquiry->hotel_star }}★</td></tr>
+            @if ($inquiry->quoted_fare)
+                <tr><td style="padding:10px 14px;border-bottom:1px solid #e5e8ec;background:#f8fafc;"><strong>Estimated total</strong></td><td style="padding:10px 14px;border-bottom:1px solid #e5e8ec;">₹{{ number_format((float) $inquiry->quoted_fare, 0) }}</td></tr>
+            @endif
         @endif
         @if ($inquiry->inquiry_type === 'transfer')
             <tr><td style="padding:10px 14px;border-bottom:1px solid #e5e8ec;background:#f8fafc;"><strong>Route</strong></td><td style="padding:10px 14px;border-bottom:1px solid #e5e8ec;">{{ $inquiry->from_station }} → {{ $inquiry->to_station }}</td></tr>

@@ -24,6 +24,8 @@ use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TrainController;
 use App\Http\Controllers\TransferController;
 use App\Http\Controllers\Admin\TransferRouteController;
+use App\Http\Controllers\TripWizardController;
+use App\Http\Controllers\Admin\TripWizardDestinationController;
 use App\Http\Controllers\Agent\AuthController as AgentAuthController;
 use App\Http\Controllers\Agent\BulkEnquiryController;
 use App\Http\Controllers\Agent\DashboardController as AgentDashboardController;
@@ -79,6 +81,11 @@ Route::prefix('agent')->middleware('agent.portal')->name('agent.')->group(functi
     });
 });
 
+Route::middleware('trip.wizard')->group(function () {
+    Route::get('/build-your-trip', [TripWizardController::class, 'index'])->name('trip-wizard.index');
+    Route::post('/build-your-trip/quote', [TripWizardController::class, 'quote'])->name('trip-wizard.quote');
+});
+
 Route::middleware('transfers')->group(function () {
     Route::get('/transfers', [TransferController::class, 'index'])->name('transfers.index');
     Route::post('/transfers/quote', [TransferController::class, 'quote'])->name('transfers.quote');
@@ -109,5 +116,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('coupons', AdminCouponController::class)->except(['show']);
         Route::resource('agents', AdminAgentController::class)->except(['show']);
         Route::resource('transfers', TransferRouteController::class)->except(['show'])->parameters(['transfers' => 'transfer']);
+        Route::resource('trip-wizard', TripWizardDestinationController::class)->except(['show'])->parameters(['trip-wizard' => 'trip_wizard']);
     });
 });

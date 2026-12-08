@@ -8,7 +8,13 @@
             <p>@include('partials.inquiry-status-badge', ['status' => $inquiry->status])</p>
 
             <div class="booking-panel" style="margin-top:1rem;">
-                <p><strong>Type:</strong> {{ $inquiry->inquiry_type === 'train' ? 'Train booking' : 'Tour package' }}</p>
+                <p><strong>Type:</strong>
+                    @if ($inquiry->inquiry_type === 'trip_wizard') Custom trip (hotel wizard)
+                    @elseif ($inquiry->inquiry_type === 'train') Train booking
+                    @elseif ($inquiry->inquiry_type === 'transfer') Transfer
+                    @else Tour package
+                    @endif
+                </p>
                 @if ($inquiry->tourPackage)
                     <p><strong>Package:</strong> <a href="{{ route('packages.show', $inquiry->tourPackage->slug) }}">{{ $inquiry->tourPackage->title }}</a></p>
                 @endif

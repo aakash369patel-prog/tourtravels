@@ -20,7 +20,9 @@
             @foreach ($inquiries as $inquiry)
                 <tr>
                     <td>
-                        @if ($inquiry->inquiry_type === 'transfer')
+                        @if ($inquiry->inquiry_type === 'trip_wizard')
+                            Custom trip
+                        @elseif ($inquiry->inquiry_type === 'transfer')
                             Transfer
                         @elseif ($inquiry->inquiry_type === 'train')
                             Train
@@ -33,7 +35,12 @@
                     </td>
                     <td>{{ $inquiry->name }}</td>
                     <td>
-                        @if ($inquiry->inquiry_type === 'train' || $inquiry->inquiry_type === 'transfer')
+                        @if ($inquiry->inquiry_type === 'trip_wizard')
+                            {{ $inquiry->from_station ?? 'Custom itinerary' }}
+                            <br><span class="meta">{{ $inquiry->hotel_star }}★ hotel
+                                @if ($inquiry->quoted_fare) · Est. ₹{{ number_format((float) $inquiry->quoted_fare, 0) }} @endif
+                            </span>
+                        @elseif ($inquiry->inquiry_type === 'train' || $inquiry->inquiry_type === 'transfer')
                             {{ $inquiry->from_station }} → {{ $inquiry->to_station }}
                             @if ($inquiry->inquiry_type === 'train' && $inquiry->train_class)
                                 <br><span class="meta">{{ $inquiry->train_class }}</span>
