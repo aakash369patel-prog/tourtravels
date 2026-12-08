@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     @include('partials.seo-head', ['seo' => $seo ?? null])
     <link rel="icon" href="{{ asset('images/logo-mark.svg') }}" type="image/svg+xml">
     <link rel="apple-touch-icon" href="{{ asset('images/logo-mark.svg') }}">
@@ -25,8 +26,30 @@
                 <a href="{{ route('packages.index') }}">Packages</a>
                 <a href="{{ route('destinations.index') }}">Destinations</a>
                 <a href="{{ route('trains.index') }}">Train Booking</a>
+                @if (\App\Support\TransferSettings::enabled())
+                    <a href="{{ route('transfers.index') }}">Transfers</a>
+                @endif
+                @if (\App\Support\TripWizardSettings::enabled())
+                    <a href="{{ route('trip-wizard.index') }}">Build trip</a>
+                @endif
                 <a href="{{ route('packages.index', ['section' => 'honeymoon']) }}">Honeymoon</a>
                 <a href="{{ route('packages.index', ['section' => 'family']) }}">Family</a>
+                @php
+                    $customerLoginEnabled = \App\Support\CustomerAccountSettings::enabled()
+                        || \App\Support\PaymentSettings::isOperational();
+                @endphp
+                @if ($customerLoginEnabled)
+                    @auth
+                        @if (! auth()->user()->is_admin)
+                            <a href="{{ route('account.dashboard') }}">My account</a>
+                        @endif
+                    @else
+                        <a href="{{ route('login') }}">Login</a>
+                        @if (\App\Support\CustomerAccountSettings::enabled())
+                            <a href="{{ route('register') }}">Register</a>
+                        @endif
+                    @endauth
+                @endif
                 <a href="tel:{{ preg_replace('/\D/', '', $contactPhone ?? '+917876468424') }}" class="btn btn-primary">Call Now</a>
             </nav>
         </div>
@@ -61,9 +84,13 @@
         </div>
         <div class="container footer-bottom">
             &copy; {{ date('Y') }} {{ config('app.name') }}. All rights reserved.
+            @if (\App\Support\AgentPortalSettings::enabled())
+                · <a href="{{ route('agent.login') }}" style="color:inherit;">Agent / B2B login</a>
+            @endif
         </div>
     </footer>
     <script src="{{ asset('js/site.js') }}" defer></script>
+    <script src="{{ asset('js/offer-countdown.js') }}" defer></script>
     <script src="{{ asset('js/train-booking.js') }}" defer></script>
     @stack('scripts')
 </body>

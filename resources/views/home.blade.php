@@ -41,13 +41,22 @@
                 <div class="hero-card-badge">Limited time</div>
                 <strong>Offers to inspire you</strong>
                 <p>Up to <em>40% OFF</em> on selected packages. Book early and save more on peak-season departures.</p>
-                @if ($banners->isNotEmpty())
-                    <p class="hero-card-highlight">{{ $banners->first()->title }}</p>
-                    @if ($banners->first()->subtitle)
-                        <p class="hero-card-sub">{{ $banners->first()->subtitle }}</p>
+                @php $heroBanner = $banners->first(); @endphp
+                @if ($heroBanner)
+                    <p class="hero-card-highlight">{{ $heroBanner->title }}</p>
+                    @if ($heroBanner->subtitle)
+                        <p class="hero-card-sub">{{ $heroBanner->subtitle }}</p>
+                    @endif
+                    @if ($heroBanner->coupon && $heroBanner->coupon->ends_at && $heroBanner->coupon->ends_at->isFuture())
+                        @include('partials.offer-countdown', ['endsAt' => $heroBanner->coupon->ends_at, 'label' => 'Code '.$heroBanner->coupon->code.' ends in'])
                     @endif
                 @endif
-                <a href="{{ route('packages.index') }}" class="btn btn-primary" style="margin-top:0.85rem;width:100%;">Browse deals</a>
+                @php
+                    $heroLink = ($heroBanner?->coupon && $heroBanner->coupon->scope === 'package' && $heroBanner->coupon->tourPackage)
+                        ? route('packages.show', ['slug' => $heroBanner->coupon->tourPackage->slug, 'coupon' => $heroBanner->coupon->code])
+                        : ($heroBanner?->link_url ?: route('packages.index', ['valid_offers_only' => 1]));
+                @endphp
+                <a href="{{ $heroLink }}" class="btn btn-primary" style="margin-top:0.85rem;width:100%;">Browse deals</a>
             </div>
         </div>
         <div class="container hero-booking reveal is-visible" style="--reveal-delay: 0.25s">
@@ -121,6 +130,40 @@
                 <div class="reviews-grid reveal-stagger">
                     @foreach ($testimonials as $review)
                         @include('partials.review-card', ['review' => $review, 'showPackage' => true])
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    @if (isset($flashCoupons) && $flashCoupons->isNotEmpty())
+        <section class="section section--alt">
+            <div class="container">
+                <div class="section-head reveal">
+                    <div>
+                        <p class="section-label">Seasonal</p>
+                        <h2>Flash offers &amp; promo codes</h2>
+                        <p>Apply at checkout on the package price estimate — limited time.</p>
+                    </div>
+                </div>
+                <div class="flash-offer-grid reveal-stagger">
+                    @foreach ($flashCoupons as $coupon)
+                        <article class="flash-offer-card">
+                            <code class="flash-offer-code">{{ $coupon->code }}</code>
+                            <h3>{{ $coupon->title }}</h3>
+                            @if ($coupon->description)
+                                <p class="meta">{{ $coupon->description }}</p>
+                            @endif
+                            @if ($coupon->ends_at)
+                                @include('partials.offer-countdown', ['endsAt' => $coupon->ends_at, 'label' => 'Ends in'])
+                            @endif
+                            @php
+                                $flashUrl = $coupon->scope === 'package' && $coupon->tourPackage
+                                    ? route('packages.show', ['slug' => $coupon->tourPackage->slug, 'coupon' => $coupon->code])
+                                    : route('packages.index');
+                            @endphp
+                            <a href="{{ $flashUrl }}" class="btn btn-primary">Use code</a>
+                        </article>
                     @endforeach
                 </div>
             </div>

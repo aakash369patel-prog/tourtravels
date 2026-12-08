@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Banner;
+use App\Models\Coupon;
 use App\Models\Category;
+use App\Support\CouponSettings;
 use App\Models\SiteSetting;
 use App\Models\Review;
 use App\Models\TourPackage;
@@ -13,7 +15,15 @@ class HomeController extends Controller
 {
     public function index()
     {
-        $banners = Banner::query()->where('is_active', true)->orderBy('sort_order')->get();
+        $banners = Banner::query()
+            ->with(['coupon.tourPackage:id,slug'])
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->get();
+
+        $flashCoupons = CouponSettings::enabled()
+            ? Coupon::query()->active()->with('tourPackage:id,slug')->where('is_flash_sale', true)->orderBy('ends_at')->limit(3)->get()
+            : collect();
         $categories = Category::query()->where('is_active', true)->orderBy('sort_order')->get();
         $featured = TourPackage::query()
             ->with('category')
@@ -57,6 +67,6 @@ class HomeController extends Controller
 
         $seo = SeoMeta::forHome();
 
-        return view('home', compact('banners', 'categories', 'featured', 'sections', 'settings', 'tourTrainPackages', 'testimonials', 'seo'));
+        return view('home', compact('banners', 'categories', 'featured', 'sections', 'settings', 'tourTrainPackages', 'testimonials', 'seo', 'flashCoupons'));
     }
 }

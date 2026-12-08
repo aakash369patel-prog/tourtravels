@@ -10,14 +10,14 @@ class BookingInquiryController extends Controller
 {
     public function index()
     {
-        $inquiries = BookingInquiry::query()->with('tourPackage')->latest()->paginate(25);
+        $inquiries = BookingInquiry::query()->with(['tourPackage', 'transferRoute'])->latest()->paginate(25);
 
         return view('admin.inquiries.index', compact('inquiries'));
     }
 
     public function updateStatus(Request $request, BookingInquiry $inquiry)
     {
-        $request->validate(['status' => 'required|in:new,contacted,closed']);
+        $request->validate(['status' => 'required|in:new,contacted,quoted,booked,closed']);
 
         $inquiry->update(['status' => $request->status]);
 

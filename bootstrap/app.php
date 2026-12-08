@@ -13,6 +13,14 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
+            'customer' => \App\Http\Middleware\EnsureCustomer::class,
+            'guest.customer' => \App\Http\Middleware\RedirectIfAdminAuth::class,
+            'customer.accounts' => \App\Http\Middleware\EnsureCustomerAccountsEnabled::class,
+            'agent.portal' => \App\Http\Middleware\EnsureAgentPortalEnabled::class,
+            'agent' => \App\Http\Middleware\EnsureAgent::class,
+            'guest.agent' => \App\Http\Middleware\RedirectIfAgentGuest::class,
+            'transfers' => \App\Http\Middleware\EnsureTransfersEnabled::class,
+            'trip.wizard' => \App\Http\Middleware\EnsureTripWizardEnabled::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

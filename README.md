@@ -174,3 +174,124 @@ Sample reviews:
 ```bash
 php artisan db:seed --class=ReviewSeeder
 ```
+
+## Build your trip (hotel wizard)
+
+- **`/build-your-trip`** — 3-step wizard: destinations + nights → hotel star (3★/4★/5★) + travelers → instant estimate → enquiry to admin
+- Pricing: per **room per night** (double occupancy) + configurable **extras %** for cabs/meals estimate
+- Enquiries: `inquiry_type=trip_wizard` with `wizard_itinerary` JSON and `quoted_fare`
+- **Admin → Trip wizard** — destination rates
+
+```env
+TRIP_WIZARD_ENABLED=true
+TRIP_WIZARD_EXTRAS_PERCENT=15
+```
+
+```bash
+php artisan db:seed --class=TripWizardDestinationSeeder
+```
+
+## Cab / tempo / airport transfers
+
+- Public page **`/transfers`** — pick route, Sedan / Innova / Tempo, one-way or round-trip **instant quote**, then enquiry form
+- Enquiries use `inquiry_type=transfer` with vehicle, trip type, and quoted fare (re-validated server-side)
+- **Admin → Transfers** — manage routes and per-vehicle fares
+- Ideal for hill-station legs (Chandigarh/Delhi/Pathankot ↔ Manali, Dharamshala, Shimla)
+
+```env
+TRANSFERS_ENABLED=true
+```
+
+Sample routes:
+
+```bash
+php artisan db:seed --class=TransferRouteSeeder
+```
+
+## B2B agent portal
+
+Separate login for **local travel agents** at `/agent/login` (not customer or admin).
+
+- **Net rates** — extra B2B % off public price per package (`b2b_extra_discount_percent` on packages) or per-agent **net unit overrides** in Admin → B2B Agents
+- **Commission** — estimated as % of net booking value (per-agent or site default)
+- **Bulk enquiry** — one client, multiple package lines; each line notifies admin and appears on the agent dashboard with batch ref
+
+Admin: **B2B Agents** to create accounts (agency, code, commission, optional net overrides).
+
+```env
+AGENT_PORTAL_ENABLED=true
+AGENT_DEFAULT_NET_DISCOUNT_PERCENT=8
+AGENT_DEFAULT_COMMISSION_PERCENT=10
+```
+
+Demo agent (after seed):
+
+```bash
+php artisan db:seed --class=AgentSeeder
+```
+
+Email: `agent@tours.local` · Password: `password`
+
+## Coupons & seasonal offers
+
+- **Admin → Coupons** — percent or fixed discounts, min order, usage limits, date range, flash-sale flag
+- Package pages: **Promo code** field on the price estimate; applies to enquiries and Razorpay advance (re-validated server-side)
+- Homepage **flash offers** section and hero countdown when a banner is linked to a coupon (**Admin → Site Settings → banner → Linked promo**)
+- Package cards show **Limited time** when `valid_till` is within 30 days; package detail shows a countdown
+- Deep link: `/packages/{slug}?coupon=JPTRIP10`
+
+```env
+COUPONS_ENABLED=true
+```
+
+Or **Admin → Site Settings → Coupons enabled**.
+
+Sample promos:
+
+```bash
+php artisan db:seed --class=CouponSeeder
+```
+
+## Customer accounts (optional login)
+
+Booking and train enquiry forms work **without** login. When enabled, customers can register at `/register` or sign in at `/login` to:
+
+- See **enquiry history** and status (`new` → `contacted` → `quoted` → `booked` → `closed`)
+- **Wishlist** packages (Save on package pages)
+- Update **profile** (name, phone, password)
+- View **advance payment** receipts (when Razorpay is enabled)
+
+Past enquiries are linked automatically when the customer registers or logs in with the **same email** used on the form.
+
+```env
+CUSTOMER_ACCOUNTS_ENABLED=true
+```
+
+Or **Admin → Site Settings → Customer accounts enabled**. Set to disabled to turn off wishlist and enquiry tracking only; `/login` remains available if online payments are enabled.
+
+Staff use `/admin/login` — separate from customer accounts.
+
+## Online advance payment (optional, Razorpay)
+
+**Customer login required** (`/register`, `/login`). Staff use `/admin/login` separately.
+
+1. Enable in `.env`:
+
+   ```env
+   PAYMENTS_ENABLED=true
+   RAZORPAY_KEY_ID=rzp_test_...
+   RAZORPAY_KEY_SECRET=...
+   ```
+
+   Or **Admin → Site Settings → Payments enabled**.
+
+2. On package pages, logged-in customers see **Pay advance with Razorpay** (uses the price calculator: adults, children, add-ons).
+
+3. After payment:
+   - Auto **receipt** (package line items, advance, balance) emailed to customer
+   - **Admin email** notification (same inboxes as booking enquiries)
+   - Receipt view: `/account/receipts/{receiptNumber}`
+
+4. **Admin → Payments** lists all transactions.
+
+PayU is configured in `config/payments.php` for future use; only Razorpay is implemented today.

@@ -83,6 +83,10 @@
                 <input class="form-control" style="width:100%;" type="number" min="0" max="100" name="discount_percent" value="{{ old('discount_percent', $package->discount_percent ?? 0) }}">
             </div>
             <div>
+                <label>B2B extra discount % (agents)</label>
+                <input class="form-control" style="width:100%;" type="number" min="0" max="50" name="b2b_extra_discount_percent" value="{{ old('b2b_extra_discount_percent', $package->b2b_extra_discount_percent) }}" placeholder="Site default if empty">
+            </div>
+            <div>
                 <label>Book advance</label>
                 <input class="form-control" style="width:100%;" type="number" step="0.01" min="0" name="book_advance_amount" value="{{ old('book_advance_amount', $package->book_advance_amount) }}">
             </div>

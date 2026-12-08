@@ -26,7 +26,19 @@
                     @endif
                 </div>
 
-                <h1 class="package-detail-title">{{ $package->title }}</h1>
+                <div class="package-title-row">
+                    <h1 class="package-detail-title">{{ $package->title }}</h1>
+                    @if (($customerAccountsEnabled ?? false) && auth()->check() && ! auth()->user()->is_admin)
+                        <form method="post" action="{{ route('account.wishlist.toggle', $package) }}" class="wishlist-toggle-form">
+                            @csrf
+                            <button type="submit" class="btn btn-ghost wishlist-btn @if ($inWishlist ?? false) is-active @endif" aria-pressed="{{ ($inWishlist ?? false) ? 'true' : 'false' }}">
+                                {{ ($inWishlist ?? false) ? 'Saved' : 'Save' }}
+                            </button>
+                        </form>
+                    @elseif (($customerAccountsEnabled ?? false) && ! auth()->check())
+                        <a href="{{ route('login', ['redirect' => url()->current()]) }}" class="btn btn-ghost wishlist-btn">Save package</a>
+                    @endif
+                </div>
                 @if ($package->subtitle)
                     <p class="meta">{{ $package->subtitle }}</p>
                 @endif
@@ -125,16 +137,27 @@
                 @if ($package->book_advance_amount)
                     <p class="meta">Book with just ₹{{ number_format($package->book_advance_amount, 0) }}</p>
                 @endif
+                @if ($package->valid_till && $package->valid_till->isFuture())
+                    @include('partials.offer-countdown', ['endsAt' => $package->valid_till->endOfDay(), 'label' => 'Seasonal offer ends in'])
+                @endif
             </article>
 
             <aside class="booking-panel" id="package-enquiry">
                 <div
                     class="price-calculator"
                     data-package-calculator
+                    data-package-id="{{ $package->id }}"
                     data-adult-price="{{ (float) $package->price_discounted }}"
                     data-child-percent="{{ (int) ($package->child_price_percent ?? 70) }}"
                     data-per-couple="{{ $package->usesPerCouplePricing() ? '1' : '0' }}"
                     data-price-unit="{{ e($package->price_unit) }}"
+                    data-fixed-advance="{{ $package->book_advance_amount ? (float) $package->book_advance_amount : '' }}"
+                    data-advance-percent="{{ (int) config('payments.advance_fallback_percent', 30) }}"
+                    @if ($couponsEnabled ?? false)
+                        data-coupons-enabled="1"
+                        data-coupon-validate-url="{{ route('coupons.validate', $package) }}"
+                        data-prefill-coupon="{{ e($prefillCouponCode ?? '') }}"
+                    @endif
                 >
                     <h2 style="margin-top:0;">Price estimate</h2>
                     <p class="meta" style="margin-bottom:0.75rem;">Indicative total — final quote may vary after customization.</p>
@@ -154,35 +177,64 @@
                             <div class="addon-list">
                                 @foreach ($addons as $addon)
                                     <label class="addon-item">
-                                        <input type="checkbox" data-addon data-addon-label="{{ $addon['label'] }}" data-addon-price="{{ $addon['price'] }}" data-addon-billing="{{ $addon['billing'] }}">
+                                        <input type="checkbox" data-addon data-addon-slug="{{ $addon['slug'] }}" data-addon-label="{{ $addon['label'] }}" data-addon-price="{{ $addon['price'] }}" data-addon-billing="{{ $addon['billing'] }}">
                                         <span>{{ $addon['label'] }} <em>(+ ₹{{ number_format($addon['price'], 0) }} {{ str_replace('_', ' ', $addon['billing']) }})</em></span>
                                     </label>
                                 @endforeach
                             </div>
                         </div>
                     @endif
+                    @if ($couponsEnabled ?? false)
+                        <div class="coupon-apply-box" data-coupon-box>
+                            <label>Promo code</label>
+                            <div class="coupon-apply-row">
+                                <input class="form-control" type="text" name="coupon_code_display" placeholder="e.g. JPTRIP10" data-coupon-code-input value="{{ old('coupon_code', $prefillCouponCode ?? '') }}" autocomplete="off">
+                                <button type="button" class="btn btn-outline" data-coupon-apply-btn>Apply</button>
+                            </div>
+                            <p class="meta coupon-apply-msg" data-coupon-message hidden></p>
+                        </div>
+                    @endif
                     <p class="calc-total" data-calc-total>₹0</p>
+                    <p class="meta calc-discount" data-calc-discount hidden></p>
                     <p class="meta calc-breakdown" data-calc-breakdown></p>
                 </div>
 
+                @if ($paymentsEnabled ?? false)
+                    <h2>Pay advance online</h2>
+                    @if ($customerCanPay ?? false)
+                        <p class="meta">Logged in as {{ auth()->user()->name }}. Advance uses your price estimate above; receipt is emailed after payment.</p>
+                        <div
+                            class="payment-advance-box"
+                            data-package-payment
+                            data-order-url="{{ route('account.payments.order', $package) }}"
+                            data-verify-url="{{ route('account.payments.verify') }}"
+                        >
+                            <p class="meta">Advance due: <strong data-calc-advance>—</strong></p>
+                            <button type="button" class="btn btn-primary" style="width:100%;" data-pay-advance-btn disabled>Pay advance with Razorpay</button>
+                        </div>
+                    @else
+                        <p class="meta"><a href="{{ route('login', ['redirect' => url()->current()]) }}">Login</a> or <a href="{{ route('register') }}">register</a> to pay package advance online.</p>
+                    @endif
+                @endif
+
                 <h2>Book / Enquire</h2>
-                <form method="post" action="{{ route('bookings.store') }}" data-enquiry-form>
+                <form method="post" action="{{ route('bookings.store') }}" data-enquiry-form id="package-enquiry-form-id">
                     @csrf
                     <input type="hidden" name="inquiry_type" value="tour">
                     <input type="hidden" name="tour_package_id" value="{{ $package->id }}">
                     <div class="form-group">
                         <label>Name</label>
-                        <input class="form-control" type="text" name="name" value="{{ old('name') }}" required>
+                        <input class="form-control" type="text" name="name" value="{{ old('name', auth()->user()?->name) }}" required>
                         @error('name') <div class="meta" style="color:#b91c1c;">{{ $message }}</div> @enderror
                     </div>
                     <div class="form-group">
                         <label>Email</label>
-                        <input class="form-control" type="email" name="email" value="{{ old('email') }}" required>
+                        <input class="form-control" type="email" name="email" value="{{ old('email', auth()->user()?->email) }}" required>
                         @error('email') <div class="meta" style="color:#b91c1c;">{{ $message }}</div> @enderror
                     </div>
                     <div class="form-group">
                         <label>Phone</label>
-                        <input class="form-control" type="text" name="phone" value="{{ old('phone') }}" required>
+                        <input class="form-control" type="text" name="phone" value="{{ old('phone', auth()->user()?->phone) }}" required>
                         @error('phone') <div class="meta" style="color:#b91c1c;">{{ $message }}</div> @enderror
                     </div>
                     <div class="form-group">
@@ -190,6 +242,9 @@
                         <input class="form-control" type="date" name="travel_date" value="{{ old('travel_date') }}">
                     </div>
                     <input type="hidden" name="travelers_count" value="{{ old('travelers_count', 2) }}" data-travelers-total>
+                    @if ($couponsEnabled ?? false)
+                        <input type="hidden" name="coupon_code" value="" data-coupon-code-hidden>
+                    @endif
                     <div class="form-group">
                         <label>Message</label>
                         <textarea class="form-control" name="message" rows="4" data-enquiry-message>{{ old('message') }}</textarea>
@@ -242,4 +297,8 @@
 
 @push('scripts')
     <script src="{{ asset('js/package-detail.js') }}" defer></script>
+    @if (($customerCanPay ?? false))
+        <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+        <script src="{{ asset('js/package-payment.js') }}" defer></script>
+    @endif
 @endpush

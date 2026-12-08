@@ -19,7 +19,7 @@ class BookingInquiryNotificationService
 
     public function send(BookingInquiry $inquiry): void
     {
-        $inquiry->loadMissing('tourPackage');
+        $inquiry->loadMissing(['tourPackage', 'agent']);
 
         $this->sendAdminEmail($inquiry);
         $this->sendCustomerEmail($inquiry);
